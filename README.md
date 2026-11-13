@@ -1,6 +1,9 @@
 # Prompt Sharpener
 
-A plugin for Claude Code, Cowork and Claude chat that does two things to your requests.
+A free plugin for Claude Code, Cowork and Claude chat that does two things to your requests.
+It's only text: one skill and its guides. No hooks, no scripts, no server, and it collects
+nothing. You can read the whole thing in a few minutes.
+
 Claude uses it on its own for most requests, and one line in your instructions makes it run
 on every message (see [Where it runs](#where-it-runs)).
 
@@ -85,17 +88,18 @@ Use the prompt-sharpener skill on every request: show my request rewritten as a 
 
 ## Installing
 
-From the Claude plugin Directory: Prompt Sharpener is listed for Claude Code, Cowork and the Claude apps. Open the plugin browser, search for **Prompt Sharpener**, and install it.
+**In Claude chat, Cowork or the desktop app:** open **Customize > Plugins**, search
+**Discover** for "Prompt Sharpener," and select **Add**. Directory plugins show up on Pro,
+Max, Ultra, Team and Enterprise plans.
 
-Or add this repository as a marketplace in Claude Code:
+**In Claude Code:** add this repository as a marketplace, then install:
 
 ```
 /plugin marketplace add DeezleSince74/prompt-sharpener
 /plugin install prompt-sharpener@prompt-sharpener
 ```
 
-Start a new session after installing, since a running session keeps the plugins it
-started with.
+The install summary tells you if it's active now or if you need to run `/reload-plugins`.
 
 ## How it works
 
