@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.1.0 — unreleased
+## 2.0.0 — unreleased
 
 - A clear request now gets a branded one-line label instead of "Taking this as:". It
   rotates among **Prompt Sharpener: Already sharp.**, **No edits needed.**, **Sharp as

@@ -42,7 +42,7 @@ To be sure it runs on one message, start that message with "Sharpen this first:"
 
 ## In Claude Code: the side pane and commands
 
-Claude Code (1.1.0 and later) adds a few controls you can use without typing a request:
+Claude Code (2.0.0 and later) adds a few controls you can use without typing a request:
 
 | Control | What it does |
 | --- | --- |
@@ -92,7 +92,7 @@ fix and offer to make it.
   system prompt once, under "Prompt Sharpener rules", and each message carries only the
   reminder. If you find any of these, say the hook is working (and, for the off note,
   that rewrites are off until `/sharpener-on`). If you find none, say the hook didn't
-  run and suggest starting a new session; a version before 1.1.0, or an organization
+  run and suggest starting a new session; a version before 2.0.0, or an organization
   that allows only its own hooks, also stops it.
 - **Every-message line.** In Cowork or Claude chat, ask the person whether they added
   the line. In Claude Code it isn't needed.

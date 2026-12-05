@@ -9,7 +9,7 @@
       "name": "prompt-sharpener",
       "source": "./",
       "description": "Rewrites your requests into clear prompts and shows each one first; quietly checks outside facts and flags only the ones it couldn't confirm.",
-      "version": "1.1.0",
+      "version": "2.0.0",
       "license": "MIT"
     }
   ]

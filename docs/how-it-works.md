@@ -43,7 +43,7 @@ That line sits in front of Claude on every message, so the skill always runs.
 
 Versions 1.0.0 to 1.0.2 had this hook. The plugin Directory accepts hooks only from
 verified organizations, so version 1.0.3 dropped it and moved the directions into the
-skill. Version 1.1.0 brings the hook back, with the directions updated to the same
+skill. Version 2.0.0 brings the hook back, with the directions updated to the same
 ordered list the skill uses.
 
 Next: [Control and privacy](control-and-privacy.md)
