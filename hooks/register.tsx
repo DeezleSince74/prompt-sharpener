@@ -500,12 +500,7 @@ export const register: Register = (on, options) => {
 
         {/* Footer: counts kept on this device, across sessions, as a stat row. */}
         <Box flexDirection="column" gap="sm" borderStyle="round" borderDimColor padding="md">
-          <Box flexDirection="row" justifyContent="space-between" alignItems="center">
-            {label('KEPT ON THIS DEVICE')}
-            <Text size="caption" dimColor>
-              Until you press Clear
-            </Text>
-          </Box>
+          {label('KEPT ON THIS DEVICE')}
           <Box flexDirection="row" flexWrap="wrap" columnGap="lg" rowGap="sm">
             {stat(tally.full, 'full rewrite', 'full rewrites')}
             {stat(tally.line, 'one-liner', 'one-liners')}
