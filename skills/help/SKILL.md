@@ -40,6 +40,21 @@ It works the same way in Claude Code, Cowork and Claude chat.
 
 To be sure it runs on one message, start that message with "Sharpen this first:".
 
+## In Claude Code: the side pane and commands
+
+Claude Code (1.1.0 and later) adds a few controls you can use without typing a request:
+
+| Control | What it does |
+| --- | --- |
+| **Prompt Sharpener pane** | Opens by itself when a session starts. Shows the latest rewrite with a Copy button, the guesses as buttons you press to correct one, this session's rewrites, and counts kept only on your computer. |
+| `/sharpener` | Opens the pane again after you close it. |
+| `/sharpener-off` | Stops the rewrites. Fact-checking keeps running. The status line shows "Sharpener: off". Remembered on this computer, so new sessions start off too. |
+| `/sharpener-on` | Turns the rewrites back on. The pane's **Turn off / Turn on** button does the same. |
+| Right-click, **Sharpen this as a prompt** | In the desktop app, select text, right-click, and pick this row to get a better prompt for that text. |
+
+The status line also says what happened on the last reply: "sharpened" with the number
+of guesses, "taken as stated", or "no rewrite this time".
+
 ## Every message
 
 In Claude Code it already runs on every message: the plugin's hook adds its directions
@@ -68,10 +83,16 @@ fix and offer to make it.
 
 - **Version.** In Claude Code, if you can run commands, run `claude plugin list` and
   report the Prompt Sharpener version and whether it's enabled.
-- **Hook.** In Claude Code, look in your context for the hook's text, which starts
-  "Prompt Sharpener plugin, added on the user's behalf". If it's there, say the hook is
-  working. If it isn't, say the hook didn't run and suggest starting a new session; a
-  version before 1.1.0, or an organization that allows only its own hooks, also stops it.
+- **Hook.** In Claude Code, look in your context for any one of these signs that the
+  hook ran: the full rules, which start "Prompt Sharpener plugin, added on the user's
+  behalf"; the short reminder on each message, which starts "Prompt Sharpener: apply the
+  Prompt Sharpener rules"; or the note that starts "Prompt Sharpener is turned off" (the
+  person ran `/sharpener-off`). With the side pane installed, the full rules sit in the
+  system prompt once, under "Prompt Sharpener rules", and each message carries only the
+  reminder. If you find any of these, say the hook is working (and, for the off note,
+  that rewrites are off until `/sharpener-on`). If you find none, say the hook didn't
+  run and suggest starting a new session; a version before 1.1.0, or an organization
+  that allows only its own hooks, also stops it.
 - **Every-message line.** In Cowork or Claude chat, ask the person whether they added
   the line. In Claude Code it isn't needed.
 - **Another rewrite plugin.** If the session's skills include a second prompt-rewriting

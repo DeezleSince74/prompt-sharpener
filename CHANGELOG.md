@@ -16,6 +16,9 @@
   `rulesMode` option to `every` to go back. Cowork and Claude chat are unchanged.
 - The hook now prints `hooks/rules.json`, the same directions as structured hook output,
   built from `hooks/rules.txt` by `scripts/build-rules.mjs`. Still one `cat` command.
+- `/prompt-sharpener:help` and the README now explain the side pane and the
+  `/sharpener` commands, and the help's setup check accepts the one-line reminder as a
+  sign the hook is working.
 
 - The hook is back. In Claude Code, each time you send a message, it prints
   `hooks/rules.txt`, so the rewrite and quiet fact-checks happen on every message without
