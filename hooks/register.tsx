@@ -62,6 +62,16 @@ async function setSwitch($: $, value: boolean): Promise<void> {
   await say($, value ? undefined : 'Sharpener: off')
 }
 
+// Brings the pane into view. Opening an id that is already open only retitles
+// it, so a pane the engine holds open but the side panel isn't showing would
+// stay hidden: close it first (a no-op when it isn't open), then open it as an
+// answer to the person's press.
+async function showPane($: $): Promise<void> {
+  await $.ui.close({ id: PANE })
+  const result = await $.ui.open({ id: PANE, title: 'Prompt Sharpener' })
+  if (!result.isPlaced) $.ui.toast("Couldn't open the Prompt Sharpener pane here. Try /sharpener.")
+}
+
 // Sets the status line and the clickable row above the message box together.
 async function say($: $, text: string | undefined): Promise<void> {
   $.ui.status(text)
@@ -181,7 +191,7 @@ export const register: Register = (on, options) => {
   })
 
   on('command.run', { command: 'sharpener' }, async $ => {
-    await $.ui.open({ id: PANE, title: 'Prompt Sharpener' })
+    await showPane($)
     return { text: 'Prompt Sharpener pane opened.', isTextDisplayOnly: true }
   })
 
@@ -456,9 +466,7 @@ export const register: Register = (on, options) => {
         label={`${text} · Open pane ›`}
         plain
         dimColor
-        onPress={async () => {
-          await $.ui.open({ id: PANE, title: 'Prompt Sharpener' })
-        }}
+        onPress={() => showPane($)}
       />
     )
   })

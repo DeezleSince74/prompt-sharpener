@@ -158,9 +158,13 @@ test('dates read as "Dec 5, 2026"', async () => {
 
 test('the row above the message box shows the status and opens the pane', async ($, on) => {
   engine(on)
-  const opened: string[] = []
+  const calls: string[] = []
+  on('ui.close', (_: unknown, e: any) => {
+    calls.push(`close ${e.id}`)
+    return { value: undefined }
+  })
   on('ui.open', (_: unknown, e: any) => {
-    opened.push(e.id)
+    calls.push(`open ${e.id}`)
     return { value: { isPlaced: true } }
   })
   on('session.messages', () => ({
@@ -183,7 +187,9 @@ test('the row above the message box shows the status and opens the pane', async 
   const ui = await $.ui.mount(BAND as any)
   const row: any = await ui.find({ type: 'Button', key: 'open-pane' })
   expect(row?.props?.label ?? row?.label).toMatch(/sharpened · 3 assumptions · Open pane/)
+  calls.length = 0
   await ui.press({ key: 'open-pane' })
-  expect(opened).toContain('prompt-sharpener')
+  // Close, then open: an already-open pane only retitles, so this brings it back into view.
+  expect(calls).toEqual(['close prompt-sharpener', 'open prompt-sharpener'])
   await ui.unmount()
 })
