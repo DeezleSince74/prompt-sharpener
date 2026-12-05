@@ -8,7 +8,8 @@ description: "Use on every request, including ones that look clear, and keep app
 ## What this skill does
 
 People rarely write a bad prompt on purpose. They write a short one because
-the goal is obvious *to them* — the model just can't see what's in their head.
+the goal is obvious *to them*, or to save time, trusting the rewrite to fill
+in the rest — the model just can't see what's in their head.
 This skill closes that gap. It takes a thin prompt, works out what the person
 is actually trying to achieve, and rewrites it so the model has everything it
 needs to deliver that on the first try.
@@ -274,13 +275,18 @@ expects the work done in this turn.
    in inline mode a clarifying question costs the person a whole round-trip on
    a request they expected to just get done, so ask only when the gap would
    send the work somewhere materially different.
-2. Show the sharpened prompt **briefly**, in this exact Markdown format: a
-   line holding only `**Sharpened prompt**`; a short code block tagged `text`
-   with the rewritten prompt (the tag gives it a copy button); then one line
+2. Show the sharpened prompt in this exact Markdown format: a line holding
+   only `**Sharpened prompt**`; a code block tagged `text` with the complete
+   rewritten prompt (the tag gives it a copy button); then one line
    starting `**Assumptions**` that lists what you guessed as short phrases,
    each after a middle dot ` · `. Skip the full "What changed and why"
-   rationale; the person did not ask for a prompting lesson. Keep the whole
-   block to a handful of lines. For a clear or trivial request, one quoted
+   rationale; the person did not ask for a prompting lesson.
+
+   **Don't limit the prompt's length.** People keep requests short on
+   purpose, to save time, and count on the rewrite to fill the gaps. So
+   write the prompt the best answer needs, at whatever length that takes:
+   every gap filled, every part the technique calls for. Length is not the
+   goal either; cut any line that doesn't change the result. For a clear or trivial request, one quoted
    line is enough: `> **Taking this as:** …`.
 
    ````
@@ -293,8 +299,37 @@ expects the work done in this turn.
    ````
 
    ```
-   > **Taking this as:** rename `utils.js` to `helpers.js` and update every import.
+   > **Taking this as:** rename `utils.js` to `helpers.js` and update every
+   > import.
    ```
+
+   **Shape the prompt by its intent.** What goes inside the code block comes
+   from step 4: find the intent, then lay the prompt out the way that
+   intent's technique is built. When the technique is one idea (most writing
+   and transforming requests), write plain sentences. When it has distinct
+   parts, put each part on its own line, labeled with that technique's
+   own words. There is no fixed set of labels: never add a line just because
+   another rewrite had one, and leave out any part this request doesn't need.
+
+   | Intent | Shape inside the code block |
+   | --- | --- |
+   | Generate / transform | Plain sentences: the task, audience, length, tone, and anything else the technique calls for. |
+   | Extract / classify | The task, then one line per field or label to return, then the output format. |
+   | Analyze / reason | The question, then `Criteria:`, then "Reason step by step; conclusion last." |
+   | Code: a bug | The task, then `Expected:`, `Actual:`, `Done when:`. |
+   | Code: new code | The task, then `Stack:`, `Inputs → outputs:` with an example, `Constraints:`. |
+   | Agentic / multi-step | `Goal:`, a numbered plan, then `Stop when:`. |
+
+   ````
+   **Sharpened prompt**
+   ```text
+   Fix the failing login test in auth.test.ts.
+   Expected: a correct password signs the user in.
+   Actual:   the test times out after 5 seconds.
+   Done when: the test passes and no other test breaks.
+   ```
+   **Assumptions** · Jest test runner · the bug is in the code, not the test
+   ````
 
    **Send it before the first tool call.** In inline mode this block is the
    first thing in the turn, written as plain text ahead of any skill load,

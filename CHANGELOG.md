@@ -17,6 +17,13 @@
 - A cleaner look. The rewrite now sits under a bold **Sharpened prompt** label in a code
   block with a copy button, and the guesses follow on one bold **Assumptions** line,
   separated by dots. A clear request gets one quoted **Taking this as:** line.
+- The rewrite takes its shape from the kind of request, using the skill's technique for
+  it: plain sentences for writing, and short labeled lines only when the technique has
+  parts, like Expected, Actual and Done when for a bug, or a plan and a stop point for
+  multi-step work. There's no fixed set of labels.
+- No length limit on the rewritten prompt. Short requests are usually short on purpose, so
+  the rewrite fills every gap at whatever length the best prompt needs, and cuts only
+  lines that wouldn't change the result.
 - Needs a verified organization to be listed in the plugin Directory, which accepts
   hooks only from verified organizations.
 
