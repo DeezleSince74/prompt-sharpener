@@ -5,11 +5,14 @@
         "hooks": [
           {
             "type": "command",
-            "command": "cat \"${CLAUDE_PLUGIN_ROOT}/hooks/rules.txt\"",
+            "command": "cat \"${CLAUDE_PLUGIN_ROOT}/hooks/rules.json\"",
             "timeout": 10
           }
         ]
       }
     ]
-  }
+  },
+  "modules": [
+    "./register.tsx"
+  ]
 }

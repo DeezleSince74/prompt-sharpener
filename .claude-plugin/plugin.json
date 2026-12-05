@@ -21,5 +21,18 @@
     "grounding",
     "skills",
     "hooks"
-  ]
+  ],
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "rulesMode": {
+      "type": "string",
+      "title": "How the rules are sent",
+      "description": "once: the rules go in the system prompt once per session, with a one-line reminder on each message. every: the full rules on each message, as in Cowork.",
+      "default": "once",
+      "options": [
+        "once",
+        "every"
+      ]
+    }
+  }
 }

@@ -1,0 +1,38 @@
+// State contract for the Prompt Sharpener mod (hooks/register.tsx).
+// Session values live in $.state; the on/off switch and the counts live in
+// $.store, on this device only, and are mirrored here so the pane redraws.
+
+export type SharpenerRewrite = {
+  /** The turn this rewrite came from. */
+  id: string
+  /** When the turn ended, as an ISO date. */
+  at: string
+  /** What the person typed. */
+  asked: string
+  /** `full`: the Sharpened prompt block. `line`: the "Taking this as" line. */
+  kind: 'full' | 'line'
+  /** The sharpened prompt, or the "Taking this as" sentence. */
+  prompt: string
+  /** The guesses listed on the Assumptions line. */
+  assumptions: string[]
+}
+
+export type SharpenerCounts = {
+  full: number
+  line: number
+  off: number
+  corrections: number
+  /** When counting started, as an ISO date. */
+  since: string
+}
+
+declare module 'claude-code' {
+  interface PluginState {
+    'prompt-sharpener': {
+      history: Shaped<SharpenerRewrite[]>
+      selectedId: string | null
+      isOn: boolean
+      counts: Shaped<SharpenerCounts | null>
+    }
+  }
+}

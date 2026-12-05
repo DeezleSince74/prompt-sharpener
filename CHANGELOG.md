@@ -2,6 +2,21 @@
 
 ## 1.1.0 — unreleased
 
+- New in Claude Code: a mod (`hooks/register.tsx`) that adds
+  - a **Prompt Sharpener** side pane with the latest rewrite, **Copy prompt**, **Put in
+    message box**, assumptions you press to correct, and this session's rewrites;
+  - counts kept on your computer only, shown in the pane, with **Clear counts**;
+  - a status line, such as "Sharpener: sharpened · 3 assumptions";
+  - `/sharpener` (open the pane), `/sharpener-off` and `/sharpener-on`, remembered on
+    your computer;
+  - no rewrite on slash commands;
+  - a right-click **Sharpen this as a prompt** row for selected text in the desktop app.
+- In Claude Code the directions now go in the system prompt once per session, with a
+  one-line reminder on each message, instead of the full directions every time. Set the
+  `rulesMode` option to `every` to go back. Cowork and Claude chat are unchanged.
+- The hook now prints `hooks/rules.json`, the same directions as structured hook output,
+  built from `hooks/rules.txt` by `scripts/build-rules.mjs`. Still one `cat` command.
+
 - The hook is back. In Claude Code, each time you send a message, it prints
   `hooks/rules.txt`, so the rewrite and quiet fact-checks happen on every message without
   depending on Claude choosing the skill. It's the same one command as before, `cat`,

@@ -1,0 +1,148 @@
+// Tests for the Prompt Sharpener mod (hooks/register.tsx).
+// Run: claude plugin test .
+import { expect, test } from 'claude-code/testing'
+
+import { parseRewrite } from '../hooks/register'
+
+const RULES =
+  "Prompt Sharpener plugin, added on the user's behalf to every message:\n1. Pick what this message needs."
+
+const REPLY_FULL = [
+  '**Sharpened prompt**',
+  '```text',
+  'Write a launch plan for my app.',
+  'Goal: ship by June.',
+  '```',
+  '**Assumptions** · a mobile app · launch in the U.S. · no ad budget',
+  '',
+  'Here is the plan...',
+].join('\n')
+
+const TYPED = { wait: false, origin: { kind: 'composer' } } as const
+const RUN = { origin: { kind: 'composer' }, presentation: { isFullscreen: false, columns: 100 } } as const
+
+const REPLY_LINE = '> **Taking this as:** convert 5 miles to km, one decimal place.\n\n8.0 km'
+
+// Stands in for the engine: a device store, the cat hook, a typed message.
+function engine(on: any, opts: { isOn?: boolean } = {}) {
+  const store = new Map<string, unknown>()
+  if (opts.isOn === false) store.set('isOn', false)
+  const filled: string[] = []
+  on('store.get', (_: unknown, e: any) => ({ value: store.get(e.key) }))
+  on('store.set', (_: unknown, e: any) => {
+    store.set(e.key, e.value)
+    return { value: undefined }
+  })
+  on('prompt.submit', (_: unknown, e: any) => ({ text: e.text }))
+  on('classic.UserPromptSubmit', () => ({ additionalContext: [RULES, 'other plugin'] }))
+  on('prompt.fill', (_: unknown, e: any) => {
+    filled.push(e.text)
+    return { isFilled: true, text: e.text, cursor: e.text.length }
+  })
+  return { store, filled }
+}
+
+test('reads the full rewrite block and its assumptions', async () => {
+  const found = parseRewrite(REPLY_FULL)
+  expect(found?.kind).toBe('full')
+  expect(found?.prompt).toBe('Write a launch plan for my app.\nGoal: ship by June.')
+  expect(found?.assumptions).toEqual(['a mobile app', 'launch in the U.S.', 'no ad budget'])
+})
+
+test('reads the one-line rewrite', async () => {
+  const found = parseRewrite(REPLY_LINE)
+  expect(found?.kind).toBe('line')
+  expect(found?.prompt).toBe('convert 5 miles to km, one decimal place.')
+})
+
+test('a reply with no rewrite reads as none', async () => {
+  expect(parseRewrite('Thanks! Glad it helped.')).toBeNull()
+})
+
+test('on, rules once: the full rules become a one-line reminder', async ($, on) => {
+  engine(on)
+  await $.prompt.submit({ ...TYPED, text: 'help me plan a launch' })
+  const result = await $.classic.UserPromptSubmit({ prompt: 'help me plan a launch' })
+  expect(result.additionalContext?.length).toBe(2)
+  expect(result.additionalContext?.[0]).toMatch(/^Prompt Sharpener: apply the Prompt Sharpener rules/)
+  expect(result.additionalContext?.[1]).toBe('other plugin')
+})
+
+test('rules every message: the full rules stay', { options: { rulesMode: 'every' } }, async ($, on) => {
+  engine(on)
+  await $.prompt.submit({ ...TYPED, text: 'help me plan a launch' })
+  const result = await $.classic.UserPromptSubmit({ prompt: 'help me plan a launch' })
+  expect(result.additionalContext?.[0]).toBe(RULES)
+})
+
+test('off: the rules become a do-not-rewrite note', async ($, on) => {
+  engine(on, { isOn: false })
+  await $.prompt.submit({ ...TYPED, text: 'help me plan a launch' })
+  const result = await $.classic.UserPromptSubmit({ prompt: 'help me plan a launch' })
+  expect(result.additionalContext?.[0]).toMatch(/turned off/)
+})
+
+test('/sharpener-off then /sharpener-on flip the stored switch', async ($, on) => {
+  const { store } = engine(on)
+  on('command.register', (_: unknown, e: any) => ({ value: { command: e.name } }))
+  on('ui.open', () => ({ value: { isPlaced: true } }))
+  on('session.start', (_: unknown, e: any) => ({ cwd: e.cwd }))
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+
+  const off = await $.command.run({ ...RUN, command: 'sharpener-off', args: '' })
+  expect(off.text).toMatch(/off on this device/)
+  expect(store.get('isOn')).toBe(false)
+  await $.command.run({ ...RUN, command: 'sharpener-on', args: '' })
+  expect(store.get('isOn')).toBe(true)
+})
+
+const PANE = {
+  plugin: 'prompt-sharpener',
+  component: 'Pane',
+  requestId: 'prompt-sharpener',
+  props: {
+    title: 'Prompt Sharpener',
+    isFocused: false,
+    bodyColumns: 50,
+    placement: 'dock',
+    scroll: { offset: 0, bodyRows: 40 },
+    view: {},
+  },
+} as const
+
+test('the pane shows the last rewrite and fills a correction, on every surface', async ($, on) => {
+  const { filled, store } = engine(on)
+  on('session.messages', () => ({
+    value: [
+      { role: 'user', text: 'help me plan a launch', toolUses: [] },
+      { role: 'assistant', text: REPLY_FULL, toolUses: [] },
+    ],
+  }))
+  on('turn.complete', (_: unknown, e: any) => ({ text: e.answer }))
+
+  await $.prompt.submit({ ...TYPED, text: 'help me plan a launch' })
+  await $.turn.complete({ answer: 'Here is the plan', durationMs: 5, isAborted: false, turnId: 't1', reason: 'answer' })
+  expect((store.get('counts') as any)?.full).toBe(1)
+
+  for (const surface of ['terminal', 'desktop'] as const) {
+    const ui = await $.ui.mount({ ...PANE, surface })
+    expect((await ui.find({ type: 'Text', text: /Goal: ship by June/ }))?.text).toMatch(/launch plan/)
+    await ui.press({ key: 'assume-1' })
+    await ui.unmount()
+  }
+  expect(filled[0]).toBe('Change this assumption: "launch in the U.S.". Instead, ')
+  expect((store.get('counts') as any)?.corrections).toBe(2)
+})
+
+test('right-clicking selected text offers to sharpen it', async ($, on) => {
+  const { filled } = engine(on)
+  const ui = await $.ui.mount({
+    plugin: 'prompt-sharpener',
+    surface: 'desktop',
+    component: 'ContextMenu',
+    props: { selection: { text: 'make a logo' } },
+  })
+  await ui.press({ key: 'sharpen' })
+  expect(filled[0]).toBe('Sharpen this prompt and give me only the better prompt:\n\nmake a logo')
+  await ui.unmount()
+})

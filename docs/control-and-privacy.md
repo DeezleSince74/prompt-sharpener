@@ -15,10 +15,15 @@ organization tell Claude.
 
 ## What it reads and writes
 
-The plugin is a skill, its reference guides, and one hook. In Claude Code the hook runs
-one command each time you send a message: `cat`, which prints the plugin's own
-`hooks/rules.txt`. It doesn't read your message, your files or your settings, writes
+The plugin is a skill, its reference guides, one hook and, in Claude Code, one mod. The
+hook runs one command each time you send a message: `cat`, which prints the plugin's own
+`hooks/rules.json`. It doesn't read your message, your files or your settings, writes
 nothing, and never goes online.
+
+The mod (Claude Code only) reads the current conversation to show the latest rewrite in
+its pane. It keeps two things on your computer, in Claude Code's plugin storage: whether
+the sharpener is on, and counts of rewrites and corrections. The pane shows the counts,
+with a **Clear counts** button. Nothing is sent anywhere.
 
 Fact-checks use your session's own search and fetch tools, under the same permissions
 as everything else Claude does for you. The plugin adds no tools of its own.

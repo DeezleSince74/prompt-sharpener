@@ -12,7 +12,7 @@ check() { if [[ $? -eq 0 ]]; then echo "ok   - $1"; else echo "FAIL - $1"; fail=
 # macOS, Linux and Git Bash, and in PowerShell on Windows (where `cat` means
 # Get-Content), which is where Claude Code runs hooks when Git Bash is missing.
 cmd="$(grep '"command": ' "$here/hooks/hooks.json" | sed 's/^ *//')"
-[[ "$cmd" == '"command": "cat \"${CLAUDE_PLUGIN_ROOT}/hooks/rules.txt\"",' ]]; check "hooks.json runs exactly: cat \"\${CLAUDE_PLUGIN_ROOT}/hooks/rules.txt\""
+[[ "$cmd" == '"command": "cat \"${CLAUDE_PLUGIN_ROOT}/hooks/rules.json\"",' ]]; check "hooks.json runs exactly: cat \"\${CLAUDE_PLUGIN_ROOT}/hooks/rules.json\""
 [[ $(grep -c '"command": ' "$here/hooks/hooks.json") -eq 1 ]]; check "hooks.json has one command"
 [[ $(grep -c '"UserPromptSubmit"' "$here/hooks/hooks.json") -eq 1 ]]; check "it runs on UserPromptSubmit and nothing else"
 ! grep -q '"shell"\|"args"' "$here/hooks/hooks.json"; check "no shell or args override, so both default shells run it"
@@ -44,11 +44,18 @@ out="$(cat "$rules")"
 [[ $(wc -w <<<"$out") -lt 550 ]]; check "stays compact (under 550 words)"
 [[ $(wc -c <"$rules") -lt 10000 ]]; check "under Claude Code's 10,000-character limit for hook output"
 
+# rules.json is built from rules.txt (node scripts/build-rules.mjs): it must hold
+# exactly the rules, as UserPromptSubmit additionalContext.
+context_of() { python3 -I -c 'import json,sys; o=json.loads(sys.stdin.read()); h=o["hookSpecificOutput"]; assert h["hookEventName"]=="UserPromptSubmit"; sys.stdout.write(h["additionalContext"])'; }
+built="$(context_of <"$here/hooks/rules.json")"
+[[ "$built" == "$out" ]]; check "rules.json holds rules.txt exactly (rebuild with: node scripts/build-rules.mjs)"
+! LC_ALL=C grep -q '[^ -~]' "$here/hooks/rules.json"; check "rules.json is plain ASCII text"
+
 # Run the command the way Claude Code does with Bash: fill in the path, then run it.
-ran="$(CLAUDE_PLUGIN_ROOT="$here" bash -c 'cat "${CLAUDE_PLUGIN_ROOT}/hooks/rules.txt"')"
+ran="$(CLAUDE_PLUGIN_ROOT="$here" bash -c 'cat "${CLAUDE_PLUGIN_ROOT}/hooks/rules.json"' | context_of)"
 [[ "$ran" == "$out" ]]; check "the hook command prints the rules in Bash"
 if command -v pwsh >/dev/null; then
-  ran="$(CLAUDE_PLUGIN_ROOT="$here" pwsh -NoProfile -Command 'cat "${env:CLAUDE_PLUGIN_ROOT}/hooks/rules.txt"')"
+  ran="$(CLAUDE_PLUGIN_ROOT="$here" pwsh -NoProfile -Command 'cat "${env:CLAUDE_PLUGIN_ROOT}/hooks/rules.json"' | context_of)"
   [[ "$ran" == "$out" ]]; check "the hook command prints the rules in PowerShell"
 else
   echo "skip - PowerShell (pwsh) isn't installed here"
