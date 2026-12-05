@@ -90,30 +90,34 @@ export type RowState =
 const pick = (options: readonly string[], turn: number) => options[turn % options.length] ?? ''
 
 export function statusFor(row: RowState, turn = 0): string {
+  return `${statusOf(row, turn)} · ${HINT}`
+}
+
+// The call to action, the same in every state: the pane holds the stats.
+const HINT = 'Click to see the stats. →'
+
+function statusOf(row: RowState, turn: number): string {
   switch (row.state) {
     case 'full': {
-      if (row.guesses === 0) return '✦ Sharpened, no guessing needed · Grab the prompt in the pane →'
+      if (row.guesses === 0) return '✦ Sharpened, no guessing needed'
       const guesses = `${row.guesses} ${row.guesses === 1 ? 'guess' : 'guesses'}`
       return pick(
         [
-          `✦ Sharpener honed it · ${guesses} · Wrong one? Fix it in the pane →`,
-          `✦ Sharpener added an edge · ${guesses} · Correct me in the pane →`,
-          `✦ Sharpened to a point · ${guesses} · One-click fixes in the pane →`,
+          `✦ Sharpener honed it · ${guesses}`,
+          `✦ Sharpener added an edge · ${guesses}`,
+          `✦ Sharpened to a point · ${guesses}`,
         ],
         turn,
       )
     }
     case 'line':
-      return `✦ Sharpener: ${row.label ?? 'Already sharp.'} · ${pick(
-        ['Your tally lives in the pane →', 'Keep score in the pane →', 'See the stats in the pane →'],
-        turn,
-      )}`
+      return `✦ Sharpener: ${row.label ?? 'Already sharp.'}`
     case 'none':
-      return '✦ Sharpener sat this one out · Past rewrites in the pane →'
+      return '✦ Sharpener sat this one out'
     case 'off':
-      return '✦ Sharpener is resting · Wake it in the pane →'
+      return '✦ Sharpener is resting'
     case 'on':
-      return '✦ Sharpener is back on the job · Peek at the pane →'
+      return '✦ Sharpener is back on the job'
   }
 }
 

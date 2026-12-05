@@ -53,8 +53,8 @@ Claude Code (1.1.0 and later) adds a few controls you can use without typing a r
 | Right-click, **Sharpen this as a prompt** | In the desktop app, select text, right-click, and pick this row to get a better prompt for that text. |
 
 A slim row just above the message box says, in a playful line, what happened on the last
-reply (for example "Sharpener honed it · 3 guesses" or "Sharpener: Already sharp.") and
-what the pane offers. Click it to open the pane.
+reply (for example "Sharpener honed it · 3 guesses" or "Sharpener: Already sharp."),
+then "Click to see the stats." Click it to open the pane.
 
 ## Every message
 

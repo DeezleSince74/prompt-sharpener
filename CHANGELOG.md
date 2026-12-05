@@ -10,7 +10,7 @@
     message box**, assumptions you press to correct, and this session's rewrites;
   - counts kept on your computer only, shown in the pane, with **Clear counts**;
   - a quiet, playful status row above the message box, such as "✦ Sharpener honed it ·
-    3 guesses · Wrong one? Fix it in the pane →", with the hint drawn as a link that opens the pane;
+    3 guesses · Click to see the stats. →", with the hint drawn as a link that opens the pane;
   - `/sharpener` (open the pane), `/sharpener-off` and `/sharpener-on`, remembered on
     your computer;
   - no rewrite on slash commands;
