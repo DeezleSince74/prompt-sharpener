@@ -32,6 +32,8 @@ declare module 'claude-code' {
       history: Shaped<SharpenerRewrite[]>
       selectedId: string | null
       isOn: boolean
+      /** The last status-line text; null before the first reply. */
+      status: string | null
       counts: Shaped<SharpenerCounts | null>
     }
   }

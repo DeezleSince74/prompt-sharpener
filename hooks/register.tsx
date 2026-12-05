@@ -30,6 +30,8 @@ const history = atom({ plugin: 'prompt-sharpener', key: 'history' } as const, []
 })
 const selectedId = atom({ plugin: 'prompt-sharpener', key: 'selectedId' } as const, null)
 const isOn = atom({ plugin: 'prompt-sharpener', key: 'isOn' } as const, true)
+// The last status-line text, mirrored so the row above the message box can show it.
+const statusText = atom({ plugin: 'prompt-sharpener', key: 'status' } as const, null)
 const counts = atom({ plugin: 'prompt-sharpener', key: 'counts' } as const, null, {
   shape: 'counts-1',
 })
@@ -57,7 +59,13 @@ async function loadSwitch($: $): Promise<boolean> {
 async function setSwitch($: $, value: boolean): Promise<void> {
   await $.store.set('isOn', value)
   await update($, isOn, () => value)
-  $.ui.status(value ? undefined : 'Sharpener: off')
+  await say($, value ? undefined : 'Sharpener: off')
+}
+
+// Sets the status line and the clickable row above the message box together.
+async function say($: $, text: string | undefined): Promise<void> {
+  $.ui.status(text)
+  await update($, statusText, () => text ?? null)
 }
 
 async function loadCounts($: $): Promise<SharpenerCounts> {
@@ -167,7 +175,7 @@ export const register: Register = (on, options) => {
     })
     const value = await loadSwitch($)
     await loadCounts($)
-    if (!value) $.ui.status('Sharpener: off')
+    if (!value) await say($, 'Sharpener: off')
     void $.ui.open({ id: PANE, title: 'Prompt Sharpener' })
     return next(e)
   })
@@ -244,7 +252,7 @@ export const register: Register = (on, options) => {
 
     const found = parseRewrite(await lastReply($))
     if (found === null) {
-      $.ui.status('Sharpener: no rewrite this time')
+      await say($, 'Sharpener: no rewrite this time')
       return done
     }
 
@@ -259,7 +267,8 @@ export const register: Register = (on, options) => {
     await bump($, found.kind)
 
     const n = found.assumptions.length
-    $.ui.status(
+    await say(
+      $,
       found.kind === 'full'
         ? `Sharpener: sharpened · ${n} assumption${n === 1 ? '' : 's'}`
         : 'Sharpener: taken as stated',
@@ -435,6 +444,25 @@ export const register: Register = (on, options) => {
   })
 
   // 6. Right-click selected text in the desktop app.
+  // 6. The row above the message box: the status text as a quiet button that
+  //    opens the side pane. Steps aside for surveys and before the first reply.
+  on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
+    const text = await read($, statusText)
+    if (e.props.hasSurvey || text === null) return next(e)
+    const { Button } = $.ui.resolve(e)
+    return (
+      <Button
+        key="open-pane"
+        label={`${text} · Open pane ›`}
+        plain
+        dimColor
+        onPress={async () => {
+          await $.ui.open({ id: PANE, title: 'Prompt Sharpener' })
+        }}
+      />
+    )
+  })
+
   on('ui.render', { component: 'ContextMenu' }, ($, e, next) => {
     const selected = e.props.selection?.text?.trim()
     if (!selected) return next(e)

@@ -53,7 +53,8 @@ Claude Code (1.1.0 and later) adds a few controls you can use without typing a r
 | Right-click, **Sharpen this as a prompt** | In the desktop app, select text, right-click, and pick this row to get a better prompt for that text. |
 
 The status line also says what happened on the last reply: "sharpened" with the number
-of guesses, "taken as stated", or "no rewrite this time".
+of guesses, "taken as stated", or "no rewrite this time". The same words show in a slim
+row just above the message box; click that row to open the pane.
 
 ## Every message
 

@@ -67,7 +67,8 @@ Then the finished post follows. A clear request gets one line instead:
   rewrite. Fact-checking keeps running.
 - **Use the side pane (Claude Code):** the **Prompt Sharpener** pane opens by itself
   when a session starts. It shows the latest rewrite with a Copy button, and each guess
-  as a button you press to correct it. Closed it? Type `/sharpener` to bring it back.
+  as a button you press to correct it. Closed it? Click the "Sharpener: …" row just
+  above the message box, or type `/sharpener`.
 - **Pause the rewrites (Claude Code):** `/sharpener-off` stops them on this computer,
   even in new sessions, and `/sharpener-on` turns them back on. Fact-checking keeps
   running either way.

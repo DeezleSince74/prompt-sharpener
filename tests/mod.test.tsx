@@ -155,3 +155,35 @@ test('dates read as "Dec 5, 2026"', async () => {
   expect(shortDate('2026-12-05T03:01:51.744Z')).toBe('Dec 5, 2026')
   expect(shortDate('bad')).toBe('bad')
 })
+
+test('the row above the message box shows the status and opens the pane', async ($, on) => {
+  engine(on)
+  const opened: string[] = []
+  on('ui.open', (_: unknown, e: any) => {
+    opened.push(e.id)
+    return { value: { isPlaced: true } }
+  })
+  on('session.messages', () => ({
+    value: [
+      { role: 'user', text: 'help me plan a launch', toolUses: [] },
+      { role: 'assistant', text: REPLY_FULL, toolUses: [] },
+    ],
+  }))
+  on('turn.complete', (_: unknown, e: any) => ({ text: e.answer }))
+  const BAND = {
+    plugin: 'prompt-sharpener',
+    surface: 'desktop',
+    component: 'AbovePrompt',
+    props: { hasSurvey: false, isCollapsed: false, isWorking: false, maxRows: 10, bodyColumns: 80 },
+  } as const
+
+  await $.prompt.submit({ ...TYPED, text: 'help me plan a launch' })
+  await $.turn.complete({ answer: 'Here is the plan', durationMs: 5, isAborted: false, turnId: 't1', reason: 'answer' })
+
+  const ui = await $.ui.mount(BAND as any)
+  const row: any = await ui.find({ type: 'Button', key: 'open-pane' })
+  expect(row?.props?.label ?? row?.label).toMatch(/sharpened · 3 assumptions · Open pane/)
+  await ui.press({ key: 'open-pane' })
+  expect(opened).toContain('prompt-sharpener')
+  await ui.unmount()
+})
