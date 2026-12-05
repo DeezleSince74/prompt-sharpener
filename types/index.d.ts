@@ -9,9 +9,9 @@ export type SharpenerRewrite = {
   at: string
   /** What the person typed. */
   asked: string
-  /** `full`: the Sharpened prompt block. `line`: the "Taking this as" line. */
+  /** `full`: the Sharpened prompt block. `line`: the one-line "Prompt Sharpener: Already sharp." form. */
   kind: 'full' | 'line'
-  /** The sharpened prompt, or the "Taking this as" sentence. */
+  /** The sharpened prompt, or the one-line reading of the request. */
   prompt: string
   /** The guesses listed on the Assumptions line. */
   assumptions: string[]

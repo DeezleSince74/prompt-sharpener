@@ -44,7 +44,10 @@ and the ongoing time and cost. Warm, practical tone; 3–4 sections with subhead
 
 Then the finished post follows. A clear request gets one line instead:
 
-> **Taking this as:** rename `utils.js` to `helpers.js` and update every import.
+> **Prompt Sharpener: Already sharp.** Renaming `utils.js` to `helpers.js` and updating every import.
+
+The label rotates among *Already sharp*, *No edits needed*, *Sharp as written* and
+*Nothing to sharpen*, so you always know it's Prompt Sharpener talking.
 
 ## Example prompts
 

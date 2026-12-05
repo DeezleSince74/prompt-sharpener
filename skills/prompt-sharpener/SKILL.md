@@ -1,6 +1,6 @@
 ---
 name: prompt-sharpener
-description: "Use on every request, including ones that look clear, and keep applying it to every later message in the conversation. Rewrites the request into a clear, complete prompt, shows it first with one line of assumptions, then does the work; quietly checks outside facts (versions, prices, commands, limits, API shapes, rules) against current sources before stating them. Priority, first match wins: (1) asked to stop showing the rewrite: just do the work; (2) asked to improve, sharpen, rewrite or fix a prompt: return the better prompt and stop; (3) asked to verify a claim (\"verify this\", \"is this current\", \"check the docs\"): verify report; (4) anything left to fill in (audience, format, length, scope, detail), the default: full rewrite, then the work; (5) already complete, so a rewrite would add nothing: one \"Taking this as: ...\" line, then the work; (6) not a request (thanks, ok): reply normally."
+description: "Use on every request, including ones that look clear, and keep applying it to every later message in the conversation. Rewrites the request into a clear, complete prompt, shows it first with one line of assumptions, then does the work; quietly checks outside facts (versions, prices, commands, limits, API shapes, rules) against current sources before stating them. Priority, first match wins: (1) asked to stop showing the rewrite: just do the work; (2) asked to improve, sharpen, rewrite or fix a prompt: return the better prompt and stop; (3) asked to verify a claim (\"verify this\", \"is this current\", \"check the docs\"): verify report; (4) anything left to fill in (audience, format, length, scope, detail), the default: full rewrite, then the work; (5) already complete, so a rewrite would add nothing: one branded \"Prompt Sharpener: Already sharp.\" line (or a sibling label), then the work; (6) not a request (thanks, ok): reply normally."
 ---
 
 # Prompt Sharpener
@@ -53,7 +53,7 @@ and no ask for the prompt itself, use inline mode: show the rewrite, then do
 the work. That happens where the plugin's hook doesn't run (Claude chat, for
 example), so the skill loads because its description matched. In Claude Code
 the hook's rules are the standing rule. A one-line ask with a clear answer needs
-only the one-line "Taking this as: ..." form.
+only the one-line branded form, such as "Prompt Sharpener: Already sharp.".
 
 ## Which mode to use: priority order
 
@@ -73,8 +73,11 @@ standing rule loaded the skill or Claude loaded it on its own.
    **Assumptions** line, then the work. This is the default: people keep
    requests short on purpose, so when unsure, choose this one.
 5. **The request already states everything the best prompt would need**, so
-   a rewrite would add nothing. Inline mode with the one-line
-   `> **Taking this as:** ...` form, then the work. Use it rarely.
+   a rewrite would add nothing. Inline mode with the one-line branded form,
+   then the work. Use it rarely. The line is quoted, starts with one of four
+   bold labels, and then gives your one-sentence reading of the request:
+   **Prompt Sharpener: Already sharp.**, **Prompt Sharpener: No edits needed.**, **Prompt Sharpener: Sharp as written.** or **Prompt Sharpener: Nothing to sharpen.**
+   Vary the label from reply to reply.
 6. **The message isn't a request**: thanks, "ok", or an answer to a question
    you asked. No rewrite; just reply.
 
@@ -84,7 +87,7 @@ standing rule loaded the skill or Claude loaded it on its own.
 | `Improve this prompt: summarize this article` | 2 | A better prompt and what changed; then stop |
 | `verify this: Python 3.8 still gets security fixes` | 3 | A claim-by-claim report |
 | `write a blog post about dogs` | 4 | A rewrite block and an Assumptions line |
-| `rename utils.js to helpers.js` | 5 | A quoted **Taking this as:** line |
+| `rename utils.js to helpers.js` | 5 | A quoted **Prompt Sharpener: Already sharp.** line |
 | `thanks, that worked` | 6 | Nothing extra |
 
 When two rules seem to fit, the lower number wins: an explicit ask from the
@@ -290,7 +293,8 @@ expects the work done in this turn.
    write the prompt the best answer needs, at whatever length that takes:
    every gap filled, every part the technique calls for. Length is not the
    goal either; cut any line that doesn't change the result. For a clear or trivial request, one quoted
-   line is enough: `> **Taking this as:** …`.
+   line is enough: `> **Prompt Sharpener: Already sharp.** …` (or one of
+   the other three labels).
 
    ````
    **Sharpened prompt**
@@ -302,8 +306,8 @@ expects the work done in this turn.
    ````
 
    ```
-   > **Taking this as:** rename `utils.js` to `helpers.js` and update every
-   > import.
+   > **Prompt Sharpener: No edits needed.** Renaming `utils.js` to
+   > `helpers.js` and updating every import.
    ```
 
    **Shape the prompt by its intent.** What goes inside the code block comes

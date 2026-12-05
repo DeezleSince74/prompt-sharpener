@@ -97,7 +97,9 @@ async function bump($: $, field: keyof Omit<SharpenerCounts, 'since'>): Promise<
 
 const FULL = /\*\*Sharpened prompt\*\*[^\n]*\n+```(?:text)?[^\n]*\n([\s\S]*?)\n```/
 const ASSUMPTIONS = /^\*\*Assumptions\*\*:?(.*)$/m
-const LINE = /^>\s*\*\*Taking this as:?\*\*:?\s*(.+)$/m
+// The one-line form: a branded label ("Prompt Sharpener: Already sharp." and its
+// siblings), or the older "Taking this as:".
+const LINE = /^>\s*\*\*(?:Taking this as:?|Prompt Sharpener:[^*\n]*)\*\*:?\s*(.+)$/m
 
 export function parseRewrite(
   reply: string,
@@ -285,7 +287,7 @@ export const register: Register = (on, options) => {
       $,
       found.kind === 'full'
         ? `Sharpener: sharpened · ${n} assumption${n === 1 ? '' : 's'}`
-        : 'Sharpener: taken as stated',
+        : 'Sharpener: already sharp',
     )
     return done
   })
@@ -357,7 +359,7 @@ export const register: Register = (on, options) => {
             <Box flexDirection="row" justifyContent="space-between" alignItems="center">
               {label(isLatest ? 'LATEST REWRITE' : 'EARLIER REWRITE')}
               <Text size="caption" dimColor>
-                {shown.kind === 'full' ? 'Full rewrite' : 'Taken as stated'}
+                {shown.kind === 'full' ? 'Full rewrite' : 'Already sharp'}
               </Text>
             </Box>
 

@@ -2,6 +2,9 @@
 
 ## 1.1.0 — unreleased
 
+- A clear request now gets a branded one-line label instead of "Taking this as:". It
+  rotates among **Prompt Sharpener: Already sharp.**, **No edits needed.**, **Sharp as
+  written.** and **Nothing to sharpen.** The side pane still reads older replies.
 - New in Claude Code: a mod (`hooks/register.tsx`) that adds
   - a **Prompt Sharpener** side pane with the latest rewrite, **Copy prompt**, **Put in
     message box**, assumptions you press to correct, and this session's rewrites;

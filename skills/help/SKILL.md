@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 The person wants help using the **Prompt Sharpener** plugin. Answer in plain, friendly
 language a 14-year-old could follow. Don't open this reply with a rewrite block or a
-"Taking this as" line: this reply is the help itself.
+one-line "Prompt Sharpener: ..." label: this reply is the help itself.
 
 Their question (optional): $ARGUMENTS
 
@@ -21,8 +21,8 @@ Prompt Sharpener does two things:
 
 1. **Shows the request it heard.** Before doing the work, Claude rewrites your request
    as a clear, complete prompt under a bold "Sharpened prompt" label, and adds one bold
-   "Assumptions" line with its guesses. A clear request gets a single quoted "Taking this
-   as:" line instead. If a guess
+   "Assumptions" line with its guesses. A clear request gets a single quoted line instead,
+   such as "Prompt Sharpener: Already sharp." If a guess
    is wrong, say so and Claude redoes the work.
 2. **Checks outside facts quietly.** Versions, prices, commands, limits and rules get
    checked against current sources. You only hear about a fact when it couldn't be
@@ -53,7 +53,7 @@ Claude Code (1.1.0 and later) adds a few controls you can use without typing a r
 | Right-click, **Sharpen this as a prompt** | In the desktop app, select text, right-click, and pick this row to get a better prompt for that text. |
 
 A slim row just above the message box says what happened on the last reply: "sharpened"
-with the number of guesses, "taken as stated", or "no rewrite this time". Click it to
+with the number of guesses, "already sharp", or "no rewrite this time". Click it to
 open the pane.
 
 ## Every message

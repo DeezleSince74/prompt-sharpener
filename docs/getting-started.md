@@ -69,7 +69,7 @@ Here is the same thing for real, in the Claude desktop app's Code tab:
 families with kids". Claude redoes the work with the fix.
 
 **For very short requests,** like "what time is it in Tokyo", the rewrite shrinks to one
-quoted line that starts with **Taking this as:**.
+quoted line that starts with a label such as **Prompt Sharpener: Already sharp.**
 
 **For tips and a setup check,** type `/prompt-sharpener:help`.
 

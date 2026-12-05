@@ -21,7 +21,8 @@ const REPLY_FULL = [
 const TYPED = { wait: false, origin: { kind: 'composer' } } as const
 const RUN = { origin: { kind: 'composer' }, presentation: { isFullscreen: false, columns: 100 } } as const
 
-const REPLY_LINE = '> **Taking this as:** convert 5 miles to km, one decimal place.\n\n8.0 km'
+const REPLY_LINE = '> **Prompt Sharpener: Already sharp.** Converting 5 miles to km, one decimal place.\n\n8.0 km'
+const REPLY_OLD_LINE = '> **Taking this as:** convert 5 miles to km, one decimal place.\n\n8.0 km'
 
 // Stands in for the engine: a device store, the cat hook, a typed message.
 function engine(on: any, opts: { isOn?: boolean } = {}) {
@@ -52,7 +53,13 @@ test('reads the full rewrite block and its assumptions', async () => {
 test('reads the one-line rewrite', async () => {
   const found = parseRewrite(REPLY_LINE)
   expect(found?.kind).toBe('line')
-  expect(found?.prompt).toBe('convert 5 miles to km, one decimal place.')
+  expect(found?.prompt).toBe('Converting 5 miles to km, one decimal place.')
+  for (const label of ['No edits needed.', 'Sharp as written.', 'Nothing to sharpen.']) {
+    const other = parseRewrite(REPLY_LINE.replace('Already sharp.', label))
+    expect(other?.kind).toBe('line')
+  }
+  // Older replies with "Taking this as:" still read.
+  expect(parseRewrite(REPLY_OLD_LINE)?.prompt).toBe('convert 5 miles to km, one decimal place.')
 })
 
 test('a reply with no rewrite reads as none', async () => {
