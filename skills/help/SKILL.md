@@ -95,9 +95,12 @@ fix and offer to make it.
   that allows only its own hooks, also stops it.
 - **Every-message line.** In Cowork or Claude chat, ask the person whether they added
   the line. In Claude Code it isn't needed.
-- **Another rewrite plugin.** If the session's skills include a second prompt-rewriting
-  skill (for example a "prompt-enhancer"), say that two of them will each ask for a
-  rewrite block, and suggest keeping one.
+- **Another rewrite plugin.** Look for a second skill, hook or standing instruction that
+  rewrites every request before the work. Count it only if it does that for all
+  requests, not for one kind of task. If you find one, name it as it appears in the
+  session, say that each will ask for its own rewrite block, and suggest keeping one.
+  If you don't, report "none found" and nothing more: don't list or explain skills that
+  aren't conflicts, since the person may not know them.
 - **Fact-checking tools.** Say whether this session has a web search or fetch tool.
   Without one, facts get marked unverified instead of checked.
 
