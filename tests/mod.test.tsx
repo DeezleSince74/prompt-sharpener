@@ -2,7 +2,7 @@
 // Run: claude plugin test .
 import { expect, test } from 'claude-code/testing'
 
-import { parseRewrite } from '../hooks/register'
+import { parseRewrite, shortDate } from '../hooks/register'
 
 const RULES =
   "Prompt Sharpener plugin, added on the user's behalf to every message:\n1. Pick what this message needs."
@@ -131,6 +131,10 @@ test('the pane shows the last rewrite and fills a correction, on every surface',
     await ui.unmount()
   }
   expect(filled[0]).toBe('Change this assumption: "launch in the U.S.". Instead, ')
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  expect(await ui.find({ type: 'Text', text: /^full rewrite$/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /^corrections$/ })).toBeDefined()
+  await ui.unmount()
   expect((store.get('counts') as any)?.corrections).toBe(2)
 })
 
@@ -145,4 +149,9 @@ test('right-clicking selected text offers to sharpen it', async ($, on) => {
   await ui.press({ key: 'sharpen' })
   expect(filled[0]).toBe('Sharpen this prompt and give me only the better prompt:\n\nmake a logo')
   await ui.unmount()
+})
+
+test('dates read as "Dec 5, 2026"', async () => {
+  expect(shortDate('2026-12-05T03:01:51.744Z')).toBe('Dec 5, 2026')
+  expect(shortDate('bad')).toBe('bad')
 })

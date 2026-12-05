@@ -133,6 +133,15 @@ async function rulesText($: $): Promise<string> {
   return rules
 }
 
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+
+// "2026-12-05T..." -> "Dec 5, 2026", without depending on the host's locale data.
+export function shortDate(iso: string): string {
+  const [y, m, d] = iso.slice(0, 10).split('-').map(Number)
+  if (!y || !m || !d) return iso.slice(0, 10)
+  return `${MONTHS[m - 1]} ${d}, ${y}`
+}
+
 const clip = (text: string, max: number) =>
   text.length > max ? `${text.slice(0, max - 1)}…` : text
 
@@ -258,7 +267,9 @@ export const register: Register = (on, options) => {
     return done
   })
 
-  // 4 + 5. The side pane.
+  // 4 + 5. The side pane. Spacing scale: lg between sections, sm inside a
+  //    section, md inside the card. Type: heading for the title, footnote
+  //    semibold for section labels, body for the prompt, caption for notes.
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
     const { Box, Button, Text } = $.ui.resolve(e)
     const list = await read($, history)
@@ -266,6 +277,7 @@ export const register: Register = (on, options) => {
     const on_ = await read($, isOn)
     const tally = (await read($, counts)) ?? newCounts()
     const shown = list.find(item => item.id === picked) ?? list[list.length - 1]
+    const isLatest = shown !== undefined && shown.id === list[list.length - 1]?.id
 
     const correct = async (assumption: string) => {
       await bump($, 'corrections')
@@ -275,83 +287,148 @@ export const register: Register = (on, options) => {
       })
     }
 
+    const label = (text: string) => (
+      <Text size="footnote" weight="semibold" dimColor>
+        {text}
+      </Text>
+    )
+
+    const stat = (value: number, one: string, many: string) => (
+      <Box flexDirection="column">
+        <Text size="heading" weight="semibold" tabular>
+          {value}
+        </Text>
+        <Text size="caption" dimColor>
+          {value === 1 ? one : many}
+        </Text>
+      </Box>
+    )
+
     return (
-      <Box flexDirection="column" gap={1}>
-        <Box gap={1}>
-          <Text bold>{on_ ? 'On' : 'Off'}</Text>
-          <Button key="switch" label={on_ ? 'Turn off' : 'Turn on'} onPress={() => setSwitch($, !on_)} />
+      <Box flexDirection="column" gap="lg" paddingX="sm" paddingY="sm">
+        {/* Header: title left, state and switch right. */}
+        <Box flexDirection="row" justifyContent="space-between" alignItems="center">
+          <Text size="heading" weight="semibold">
+            Prompt Sharpener
+          </Text>
+          <Box flexDirection="row" alignItems="center" gap="sm">
+            <Text size="footnote" weight="medium" color={on_ ? 'success' : 'inactive'}>
+              {on_ ? '● On' : '○ Off'}
+            </Text>
+            <Button key="switch" label={on_ ? 'Turn off' : 'Turn on'} dimColor onPress={() => setSwitch($, !on_)} />
+          </Box>
         </Box>
 
         {shown === undefined && (
-          <Text dimColor>
-            {on_ ? 'Your next request will show its sharpened prompt here.' : 'Turn the sharpener on to see rewrites here.'}
-          </Text>
+          <Box borderStyle="round" borderDimColor padding="md">
+            <Text size="footnote" dimColor wrap="wrap">
+              {on_
+                ? 'Send a request and its sharpened prompt shows up here, ready to copy or correct.'
+                : 'The sharpener is off. Turn it on to see your rewrites here.'}
+            </Text>
+          </Box>
         )}
 
         {shown !== undefined && (
-          <Box flexDirection="column">
-            <Text bold>{shown.kind === 'full' ? 'Sharpened prompt' : 'Taking this as'}</Text>
-            <Text dimColor wrap="wrap">You asked: {clip(shown.asked, 240)}</Text>
-            <Text wrap="wrap">{shown.prompt}</Text>
-            <Box gap={1} marginTop={1}>
-              <Button
-                key="copy"
-                label="Copy prompt"
-                onPress={async press => {
-                  const copied = await $.ui.copy({ text: shown.prompt, surface: press.surface })
-                  $.ui.toast(copied.isCopied ? 'Sharpened prompt copied' : "Couldn't copy the prompt")
-                }}
-              />
-              <Button
-                key="reuse"
-                label="Put in message box"
-                onPress={() => $.prompt.fill({ text: shown.prompt, mode: 'replace' })}
-              />
+          <Box flexDirection="column" gap="sm">
+            <Box flexDirection="row" justifyContent="space-between" alignItems="center">
+              {label(isLatest ? 'LATEST REWRITE' : 'EARLIER REWRITE')}
+              <Text size="caption" dimColor>
+                {shown.kind === 'full' ? 'Full rewrite' : 'Taken as stated'}
+              </Text>
+            </Box>
+
+            <Box flexDirection="column">
+              <Text size="caption" dimColor>
+                You asked
+              </Text>
+              <Text size="footnote" italic dimColor wrap="wrap" maxLines={3}>
+                “{shown.asked.replace(/\s+/g, ' ').trim()}”
+              </Text>
+            </Box>
+
+            <Box flexDirection="column" gap="md" borderStyle="round" borderDimColor padding="md">
+              <Text wrap="wrap">{shown.prompt}</Text>
+              <Box flexDirection="row" flexWrap="wrap" gap="sm">
+                <Button
+                  key="copy"
+                  label="Copy prompt"
+                  variant="primary"
+                  onPress={async press => {
+                    const copied = await $.ui.copy({ text: shown.prompt, surface: press.surface })
+                    $.ui.toast(copied.isCopied ? 'Sharpened prompt copied' : "Couldn't copy the prompt")
+                  }}
+                />
+                <Button
+                  key="reuse"
+                  label="Put in message box"
+                  variant="secondary"
+                  onPress={() => $.prompt.fill({ text: shown.prompt, mode: 'replace' })}
+                />
+              </Box>
             </Box>
           </Box>
         )}
 
         {shown !== undefined && shown.assumptions.length > 0 && (
-          <Box flexDirection="column">
-            <Text bold>Assumptions</Text>
-            <Text dimColor>Press one to correct it in your next message.</Text>
-            {shown.assumptions.map((assumption, i) => (
-              <Button key={`assume-${i}`} label={`· ${assumption}`} onPress={() => correct(assumption)} />
-            ))}
+          <Box flexDirection="column" gap="sm">
+            <Box flexDirection="row" justifyContent="space-between" alignItems="center">
+              {label(`ASSUMPTIONS · ${shown.assumptions.length}`)}
+              <Text size="caption" dimColor>
+                Press one to correct it
+              </Text>
+            </Box>
+            <Box flexDirection="row" flexWrap="wrap" gap="sm">
+              {shown.assumptions.map((assumption, i) => (
+                <Button key={`assume-${i}`} label={assumption} variant="secondary" onPress={() => correct(assumption)} />
+              ))}
+            </Box>
           </Box>
         )}
 
         {list.length > 1 && (
-          <Box flexDirection="column">
-            <Text bold>This session</Text>
+          <Box flexDirection="column" gap="xs">
+            {label('THIS SESSION')}
             {list
               .slice(-8)
               .reverse()
               .map(item => (
                 <Button
                   key={`h-${item.id}`}
-                  label={`${item.id === shown?.id ? '▸ ' : ''}${clip(item.asked.replace(/\s+/g, ' '), 48)}`}
+                  plain
+                  dimColor={item.id !== shown?.id}
+                  label={`${item.id === shown?.id ? '▸ ' : '   '}${clip(item.asked.replace(/\s+/g, ' ').trim(), 52)}`}
                   onPress={() => update($, selectedId, () => item.id)}
                 />
               ))}
           </Box>
         )}
 
-        <Box flexDirection="column">
-          <Text bold>Counted on this device only</Text>
-          <Text dimColor wrap="wrap">
-            {tally.full} full rewrites · {tally.line} one-liners · {tally.off} replies while off ·{' '}
-            {tally.corrections} corrections, since {tally.since.slice(0, 10)}. Nothing is sent anywhere.
-          </Text>
-          <Button
-            key="clear"
-            label="Clear counts"
-            onPress={async () => {
-              const fresh = newCounts()
-              await $.store.set('counts', fresh)
-              await update($, counts, () => fresh)
-            }}
-          />
+        {/* Footer: on-device counts as a stat row. */}
+        <Box flexDirection="column" gap="sm" borderStyle="round" borderDimColor padding="md">
+          {label('ON THIS DEVICE ONLY')}
+          <Box flexDirection="row" flexWrap="wrap" columnGap="lg" rowGap="sm">
+            {stat(tally.full, 'full rewrite', 'full rewrites')}
+            {stat(tally.line, 'one-liner', 'one-liners')}
+            {stat(tally.corrections, 'correction', 'corrections')}
+            {tally.off > 0 && stat(tally.off, 'reply while off', 'replies while off')}
+          </Box>
+          <Box flexDirection="row" justifyContent="space-between" alignItems="center">
+            <Text size="caption" dimColor>
+              Since {shortDate(tally.since)} · never sent anywhere
+            </Text>
+            <Button
+              key="clear"
+              label="Clear"
+              plain
+              dimColor
+              onPress={async () => {
+                const fresh = newCounts()
+                await $.store.set('counts', fresh)
+                await update($, counts, () => fresh)
+              }}
+            />
+          </Box>
         </Box>
       </Box>
     )
