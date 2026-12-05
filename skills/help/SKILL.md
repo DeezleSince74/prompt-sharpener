@@ -48,13 +48,13 @@ Claude Code (1.1.0 and later) adds a few controls you can use without typing a r
 | --- | --- |
 | **Prompt Sharpener pane** | Opens by itself when a session starts. Shows the latest rewrite with a Copy button, the guesses as buttons you press to correct one, this session's rewrites, and counts kept only on your computer. |
 | `/sharpener` | Opens the pane again after you close it. |
-| `/sharpener-off` | Stops the rewrites. Fact-checking keeps running. The status line shows "Sharpener: off". Remembered on this computer, so new sessions start off too. |
+| `/sharpener-off` | Stops the rewrites. Fact-checking keeps running. The row above the message box shows "Sharpener: off". Remembered on this computer, so new sessions start off too. |
 | `/sharpener-on` | Turns the rewrites back on. The pane's **Turn off / Turn on** button does the same. |
 | Right-click, **Sharpen this as a prompt** | In the desktop app, select text, right-click, and pick this row to get a better prompt for that text. |
 
-The status line also says what happened on the last reply: "sharpened" with the number
-of guesses, "taken as stated", or "no rewrite this time". The same words show in a slim
-row just above the message box; click that row to open the pane.
+A slim row just above the message box says what happened on the last reply: "sharpened"
+with the number of guesses, "taken as stated", or "no rewrite this time". Click it to
+open the pane.
 
 ## Every message
 

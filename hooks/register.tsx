@@ -7,7 +7,8 @@
 //      rewrite rules on slash commands.
 //   2. The rules sent once per session in the system prompt, with a one-line
 //      reminder per message (the `rulesMode` option; "every" keeps the old way).
-//   3. A status line: what the last reply's rewrite held.
+//   3. A status row above the message box: what the last reply's rewrite held;
+//      click it to open the pane.
 //   4. A side pane: the latest rewrite, Copy, assumptions to correct, history.
 //   5. Counts kept on this device only, shown in the pane, with Clear.
 //   6. A right-click "Sharpen this as a prompt" row in the desktop app.
@@ -30,7 +31,7 @@ const history = atom({ plugin: 'prompt-sharpener', key: 'history' } as const, []
 })
 const selectedId = atom({ plugin: 'prompt-sharpener', key: 'selectedId' } as const, null)
 const isOn = atom({ plugin: 'prompt-sharpener', key: 'isOn' } as const, true)
-// The last status-line text, mirrored so the row above the message box can show it.
+// The status text the row above the message box shows; null before the first reply.
 const statusText = atom({ plugin: 'prompt-sharpener', key: 'status' } as const, null)
 const counts = atom({ plugin: 'prompt-sharpener', key: 'counts' } as const, null, {
   shape: 'counts-1',
@@ -72,9 +73,9 @@ async function showPane($: $): Promise<void> {
   if (!result.isPlaced) $.ui.toast("Couldn't open the Prompt Sharpener pane here. Try /sharpener.")
 }
 
-// Sets the status line and the clickable row above the message box together.
+// Sets the text of the clickable row above the message box. (The status line
+// under the message box is left alone: the row replaces it.)
 async function say($: $, text: string | undefined): Promise<void> {
-  $.ui.status(text)
   await update($, statusText, () => text ?? null)
 }
 
@@ -183,6 +184,9 @@ export const register: Register = (on, options) => {
       name: 'sharpener-on',
       description: 'Show prompt rewrites again',
     })
+    // Earlier builds wrote to the status line under the message box; clear any
+    // text they left, since the row above the message box replaces it.
+    $.ui.status(undefined)
     const value = await loadSwitch($)
     await loadCounts($)
     if (!value) await say($, 'Sharpener: off')
@@ -251,7 +255,7 @@ export const register: Register = (on, options) => {
   })
 
   // 3, 4, 5. After each reply on the main loop: read the rewrite, keep it,
-  //    count it, and say what it held on the status line.
+  //    count it, and say what it held in the status row.
   on('turn.complete', async ($, e, next) => {
     const done = await next(e)
     if (e.agentId !== undefined || e.reason !== 'answer' || skip === 'command') return done

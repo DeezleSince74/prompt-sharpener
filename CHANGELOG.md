@@ -6,8 +6,8 @@
   - a **Prompt Sharpener** side pane with the latest rewrite, **Copy prompt**, **Put in
     message box**, assumptions you press to correct, and this session's rewrites;
   - counts kept on your computer only, shown in the pane, with **Clear counts**;
-  - a status line, such as "Sharpener: sharpened · 3 assumptions", and the same words
-    as a quiet row above the message box that opens the pane when clicked;
+  - a quiet status row above the message box, such as "Sharpener: sharpened · 3
+    assumptions · Open pane", that opens the pane when clicked;
   - `/sharpener` (open the pane), `/sharpener-off` and `/sharpener-on`, remembered on
     your computer;
   - no rewrite on slash commands;
