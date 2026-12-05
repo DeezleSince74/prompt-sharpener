@@ -41,9 +41,10 @@ To be sure it runs on one message, start that message with "Sharpen this first:"
 
 ## Every message
 
-Claude decides from the skill's description, so it may skip a message that already
-looks complete. To have it run on every message, add this line to your standing
-instructions:
+In Claude Code it already runs on every message: the plugin's hook adds its directions
+each time you send one. In Cowork and Claude chat, Claude decides from the skill's
+description, so it may skip a message that already looks complete. To have it run on
+every message there, add this line to your standing instructions:
 
 ```
 Use the prompt-sharpener skill on every request: show my request rewritten as a clear prompt with one Assumptions line before doing the work, and quietly check outside facts against current sources.
@@ -51,11 +52,12 @@ Use the prompt-sharpener skill on every request: show my request rewritten as a 
 
 | App | Where the line goes |
 | --- | --- |
-| Claude Code | `~/.claude/CLAUDE.md` for every project, or a project's own `CLAUDE.md`. |
 | Cowork | Settings → Cowork → Global instructions, in the Claude desktop app. |
 | Claude chat | Your personal preferences in Settings, or a project's instructions. |
 
 To stop, delete the line. For one conversation, ask Claude to stop showing the rewrite.
+In Claude Code, a line left in `CLAUDE.md` from an earlier version does no harm, but it
+isn't needed.
 
 ## Setup check
 
@@ -65,9 +67,12 @@ fix and offer to make it.
 
 - **Version.** In Claude Code, if you can run commands, run `claude plugin list` and
   report the Prompt Sharpener version and whether it's enabled.
-- **Every-message line.** In Claude Code, look for "prompt-sharpener" in
-  `~/.claude/CLAUDE.md` and in the project's `CLAUDE.md`, if you can read them. Report
-  whether the line is there. Elsewhere, ask the person whether they added it.
+- **Hook.** In Claude Code, look in your context for the hook's text, which starts
+  "Prompt Sharpener plugin, added on the user's behalf". If it's there, say the hook is
+  working. If it isn't, say the hook didn't run and suggest starting a new session; a
+  version before 1.1.0, or an organization that allows only its own hooks, also stops it.
+- **Every-message line.** In Cowork or Claude chat, ask the person whether they added
+  the line. In Claude Code it isn't needed.
 - **Another rewrite plugin.** If the session's skills include a second prompt-rewriting
   skill (for example a "prompt-enhancer"), say that two of them will each ask for a
   rewrite block, and suggest keeping one.

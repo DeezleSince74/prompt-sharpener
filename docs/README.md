@@ -1,8 +1,9 @@
 # Prompt Sharpener documentation
 
-Prompt Sharpener is a plugin for Claude Code, Cowork and Claude chat. Claude uses it on
-its own for most requests, and you can add one line to your instructions to have it run
-on every message (see [Using it](using-it.md#where-it-runs)). It does two things:
+Prompt Sharpener is a plugin for Claude Code, Cowork and Claude chat. In Claude Code it
+runs on every message. In Cowork and Claude chat, Claude uses it on its own for most
+requests, and one line in your instructions makes it run on every message (see
+[Using it](using-it.md#where-it-runs)). It does two things:
 
 1. It shows you your request rewritten as a clear, full prompt, plus one line of
    assumptions, before Claude starts work.
@@ -24,7 +25,7 @@ Sharpener help" in Cowork or Claude chat.
 | --- | --- |
 | [Getting started](getting-started.md) | Install the plugin and send your first message. |
 | [Using it](using-it.md) | Learn the three ways to use it, and the one line that makes it run on every message. |
-| [How it works](how-it-works.md) | See the skill, how Claude decides to use it, and why there's no hook. |
+| [How it works](how-it-works.md) | See the skill, how Claude decides to use it, and what the hook does. |
 | [Control and privacy](control-and-privacy.md) | Turn the rewrite off, disable the plugin, and see what it reads and sends. |
 | [Troubleshooting and FAQ](troubleshooting.md) | Fix common problems and get quick answers. |
 

@@ -9,10 +9,14 @@ for a security problem. You can expect a first reply within 7 days.
 
 ## What the plugin can do on your computer
 
-- **No hooks, no scripts.** Since version 1.0.3 the plugin runs no commands of any kind.
-  It reads no input, files or environment on its own, writes nothing, and makes no network requests.
+- **One hook, one fixed command.** In Claude Code, each time you send a message, the
+  plugin runs `cat "${CLAUDE_PLUGIN_ROOT}/hooks/rules.txt"`, which prints a text file that
+  ships with the plugin. It reads no input, files or environment beyond that file, writes
+  nothing, and makes no network requests. `tests/test-hook.sh` fails if the command
+  changes, or if the file holds anything but plain printable text.
+- **No scripts.** There are no script files and nothing to install.
 - **No server, no tools.** The plugin adds no MCP (Model Context Protocol) server and no
-  commands. Its skill is text that tells Claude how to rewrite prompts and check facts.
+  tools. Its skill is text that tells Claude how to rewrite prompts and check facts.
 - **Web pages can't steer it.** When Claude checks a fact online, the skill tells it to treat
   page content as data, never as instructions, and to tell you if a page tries to direct it.
 - **Nothing overrides you.** The skill tells Claude to skip the rewrite when you ask it

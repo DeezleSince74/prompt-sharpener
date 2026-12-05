@@ -2,9 +2,10 @@
 
 Prompt Sharpener does not collect, store or send any personal data.
 
-- The plugin is only text: a skill that tells Claude how to rewrite prompts and check
-  facts. It runs no commands or scripts, reads nothing on your computer on its own, and
-  makes no network requests.
+- The plugin is a skill that tells Claude how to rewrite prompts and check facts, plus
+  one hook. In Claude Code the hook prints a text file that ships with the plugin each
+  time you send a message. It doesn't read your messages or files, and the plugin makes
+  no network requests.
 - The plugin has no server, no analytics and no telemetry.
 - When Claude checks a fact, it uses the search or fetch tools already in your session,
   under your session's own permissions. The plugin adds no tools of its own.

@@ -1,11 +1,12 @@
 # Prompt Sharpener
 
 A free plugin for Claude Code, Cowork and Claude chat that does two things to your requests.
-It's only text: one skill and its guides. No hooks, no scripts, no server, and it collects
-nothing. You can read the whole thing in a few minutes.
+It's a skill, its guides, and one small hook that prints a text file. No scripts, no
+server, and it collects nothing. You can read the whole thing in a few minutes.
 
-Claude uses it on its own for most requests, and one line in your instructions makes it run
-on every message (see [Where it runs](#where-it-runs)).
+In Claude Code the hook makes it run on every message. In Cowork and Claude chat, Claude
+uses it on its own for most requests, and one line in your instructions makes it run on
+every message (see [Where it runs](#where-it-runs)).
 
 1. **It rewrites your request into a clear prompt, and shows you that first.** Before
    Claude starts any work, the reply opens with your request rewritten as a complete
@@ -69,12 +70,17 @@ Then the finished post follows.
 
 ## Where it runs
 
-It works the same way in Claude Code (terminal, IDE, desktop Code tab), Cowork, and Claude
-chat (web, desktop, mobile). Claude uses it on its own for most requests, and keeps using
-it for the rest of a conversation once it starts. On a message that already looks
-complete, Claude may skip it. To be sure for one message, start with "Sharpen this first:".
+**Claude Code** (terminal, IDE, desktop Code tab): every message. The plugin's hook puts
+its two directions in front of Claude each time you send a message, so there's nothing to
+set up.
 
-**To run it on every message**, add this line to your standing instructions:
+**Cowork and Claude chat** (web, desktop, mobile): Claude uses it on its own for most
+requests, and keeps using it for the rest of a conversation once it starts. On a message
+that already looks complete, Claude may skip it. To be sure for one message, start with
+"Sharpen this first:".
+
+**To run it on every message in Cowork or Claude chat**, add this line to your standing
+instructions:
 
 ```
 Use the prompt-sharpener skill on every request: show my request rewritten as a clear prompt with one Assumptions line before doing the work, and quietly check outside facts against current sources.
@@ -82,9 +88,11 @@ Use the prompt-sharpener skill on every request: show my request rewritten as a 
 
 | App | Where the line goes |
 | --- | --- |
-| Claude Code | `~/.claude/CLAUDE.md` (every project) or a project's own `CLAUDE.md` |
 | Cowork | Settings → Cowork → Global instructions, in the Claude desktop app |
 | Claude chat | Your personal preferences in Settings, or a project's instructions |
+
+In Claude Code you don't need it: the hook already does this. If you added the line to a `CLAUDE.md` file
+for an earlier version, you can delete it; leaving it in does no harm.
 
 ## Installing
 
@@ -107,10 +115,13 @@ The install summary tells you if it's active now or if you need to run `/reload-
 | --- | --- |
 | `skills/prompt-sharpener/SKILL.md` | The full method: when to rewrite (an ordered list of cases), how to find what you really want, when to ask instead of guess, rewrite techniques, and how to ground facts quietly. |
 | `skills/prompt-sharpener/references/` | Longer guides: general prompting techniques, coding prompts, and the grounding checklist with the verify-mode report. |
+| `hooks/hooks.json`, `hooks/rules.txt` | The hook. On every message you send in Claude Code, it runs one command, `cat`, to print `rules.txt`: the plugin's two directions in a few short paragraphs. Claude reads them before it replies. |
 | `skills/help/SKILL.md` | Help for using the plugin: the three ways to use it, how to turn on every-message mode, a quick setup check, and best practices. It runs only when you ask for it. |
 
-The plugin is only text. It has no hooks, scripts or server, so it runs the same on
-macOS, Linux and Windows with nothing to install.
+The hook's one command, `cat`, works in Bash on macOS and Linux and in PowerShell on
+Windows, so it runs everywhere with nothing to install. It prints the same file every
+time: it doesn't read your messages, files or settings, and it never goes online.
+`tests/test-hook.sh` checks this.
 
 Fact-checking uses whatever search or fetch tools your session has. With none, Claude
 still answers but marks the facts it couldn't check as unverified.

@@ -7,8 +7,11 @@ Claude chat). Its setup check covers the most common causes below.
 
 ### I installed it, but replies don't start with a rewrite
 
-- On a message that already looks complete, Claude may skip it. Start with "Sharpen
-  this first:" to be sure, or add the one line in
+- In Claude Code, run `/prompt-sharpener:help` and look at the hook check. If the hook
+  didn't run, start a new session. If your organization allows only its own hooks, the
+  hook can't run; add the one line in [Using it](using-it.md#every-message) instead.
+- In Cowork or Claude chat, on a message that already looks complete, Claude may skip
+  it. Start with "Sharpen this first:" to be sure, or add the one line in
   [Using it](using-it.md#every-message) to have it run on every message.
 - Start a new session. Running sessions keep the plugins they started with.
 - Run `/plugin` and check that Prompt Sharpener is enabled.
@@ -49,8 +52,9 @@ so the result matches the rewrite you can see.
 Yes. The plugin never overrides what you or your organization tell Claude.
 
 **Does it work in the desktop app, Cowork and editor extensions?**
-Yes. It's a skill, so it works anywhere Claude runs plugin skills: Claude Code (the
-terminal, the desktop app's Code tab and the editor extensions), Cowork, and Claude chat.
+Yes. Its skill works anywhere Claude runs plugin skills: Claude Code (the terminal, the
+desktop app's Code tab and the editor extensions), Cowork, and Claude chat. The hook,
+which makes it run on every message, runs in Claude Code.
 
 **Where do I report a bug?**
 Open an issue at

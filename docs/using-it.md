@@ -11,15 +11,18 @@ it are one phrase away.
 
 ## Where it runs
 
-It works the same way in Claude Code (terminal, IDE, desktop Code tab), Cowork, and
-Claude chat (web, desktop, mobile). Claude uses it on its own for most requests,
-including clear ones, and for the rest of the conversation once it has started. On a
-message that already looks complete, Claude may skip it. To be sure for one message,
-start with "Sharpen this first:".
+**Claude Code** (terminal, IDE, desktop Code tab): every message, with nothing to set
+up. The plugin's hook adds its directions each time you send a message.
+
+**Cowork and Claude chat** (web, desktop, mobile): Claude uses it on its own for most
+requests, including clear ones, and for the rest of the conversation once it has
+started. On a message that already looks complete, Claude may skip it. To be sure for
+one message, start with "Sharpen this first:".
 
 ## Every message
 
-To have it run on every message, add this line to your standing instructions:
+In Claude Code it already does. To have it run on every message in Cowork or Claude
+chat, add this line to your standing instructions:
 
 ```
 Use the prompt-sharpener skill on every request: show my request rewritten as a clear prompt with one Assumptions line before doing the work, and quietly check outside facts against current sources.
@@ -27,12 +30,12 @@ Use the prompt-sharpener skill on every request: show my request rewritten as a 
 
 | App | Where the line goes |
 | --- | --- |
-| Claude Code | Your `CLAUDE.md` file. `~/.claude/CLAUDE.md` covers every project, and a project's own `CLAUDE.md` covers just that one. |
 | Cowork | Settings → Cowork → Global instructions, in the Claude desktop app. |
 | Claude chat | Your personal preferences in Settings, or a project's instructions. |
 
 To stop, delete the line. For one conversation, you can also just ask Claude to stop
-showing the rewrite.
+showing the rewrite. If you added the line to a `CLAUDE.md` file for an earlier version,
+you can delete it; leaving it in does no harm.
 
 See [Getting started](getting-started.md#your-first-message) for what a normal reply
 looks like.

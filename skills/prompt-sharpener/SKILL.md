@@ -49,8 +49,9 @@ when an inline rule is active.
 
 If this skill loaded on its own for an ordinary request, with no standing rule
 and no ask for the prompt itself, use inline mode: show the rewrite, then do
-the work. That is the usual case: the plugin has no hook, so the skill loads
-because its description matched. A one-line ask with a clear answer needs
+the work. That happens where the plugin's hook doesn't run (Claude chat, for
+example), so the skill loads because its description matched. In Claude Code
+the hook's rules are the standing rule. A one-line ask with a clear answer needs
 only the one-line "Taking this as: ..." form.
 
 ## Which mode to use: priority order
@@ -96,7 +97,7 @@ rewrite block for that reply.
 **Keep going for the rest of the conversation.** Once this skill has loaded,
 apply the order above to every later message in the same conversation, not
 only the one that loaded it, until the person asks you to stop. This is what
-lets the plugin run on every message without a hook.
+lets the plugin run on every message where its hook can't.
 
 ## The workflow
 

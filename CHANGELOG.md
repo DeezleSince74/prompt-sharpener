@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.1.0 — unreleased
+
+- The hook is back. In Claude Code, each time you send a message, it prints
+  `hooks/rules.txt`, so the rewrite and quiet fact-checks happen on every message without
+  depending on Claude choosing the skill. It's the same one command as before, `cat`,
+  which works in Bash and in Windows PowerShell.
+- The hook's directions now follow the skill's ordered list: stop when asked, hand back a
+  better prompt, verify, full rewrite, one-line rewrite, or a normal reply to "thanks".
+- `tests/test-hook.sh` is back. It checks the exact command, that the file is plain text
+  under Claude Code's 10,000-character limit for hook output, and that the directions
+  cover every case.
+- The every-message line is now for Cowork and Claude chat only. In Claude Code you can
+  delete it; leaving it in does no harm.
+- `/prompt-sharpener:help` checks whether the hook ran.
+- Needs a verified organization to be listed in the plugin Directory, which accepts
+  hooks only from verified organizations.
+
 ## 1.0.3 — 2026-11-06
 
 - No more hook. The plugin Directory now accepts hooks and scripts only from verified

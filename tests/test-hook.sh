@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# Checks the UserPromptSubmit hook: the command it runs and the text it prints.
+# No model calls.
+set -u
+here="$(cd "$(dirname "$0")/.." && pwd)"
+rules="$here/hooks/rules.txt"
+fail=0
+# Call right after a test: reports that test's result under a name.
+check() { if [[ $? -eq 0 ]]; then echo "ok   - $1"; else echo "FAIL - $1"; fail=1; fi; }
+
+# The command must read the rules file and do nothing else. `cat` works in Bash on
+# macOS, Linux and Git Bash, and in PowerShell on Windows (where `cat` means
+# Get-Content), which is where Claude Code runs hooks when Git Bash is missing.
+cmd="$(grep '"command": ' "$here/hooks/hooks.json" | sed 's/^ *//')"
+[[ "$cmd" == '"command": "cat \"${CLAUDE_PLUGIN_ROOT}/hooks/rules.txt\"",' ]]; check "hooks.json runs exactly: cat \"\${CLAUDE_PLUGIN_ROOT}/hooks/rules.txt\""
+[[ $(grep -c '"command": ' "$here/hooks/hooks.json") -eq 1 ]]; check "hooks.json has one command"
+[[ $(grep -c '"UserPromptSubmit"' "$here/hooks/hooks.json") -eq 1 ]]; check "it runs on UserPromptSubmit and nothing else"
+! grep -q '"shell"\|"args"' "$here/hooks/hooks.json"; check "no shell or args override, so both default shells run it"
+
+# Plain printable ASCII only, so no shell or Windows code page can garble it.
+[[ -s "$rules" ]] && ! LC_ALL=C grep -q '[^ -~]' "$rules"; check "rules.txt is plain ASCII text"
+
+out="$(cat "$rules")"
+[[ "$out" == *"Before any tool call"* ]]; check "asks for the rewrite before any tool call"
+[[ "$out" == *'"Assumptions:"'* ]]; check "asks for an Assumptions line"
+[[ "$out" == *'"Taking this as: ..."'* ]]; check "has the one-line form for clear requests"
+[[ "$out" == *"first match wins"* ]]; check "lists what to do in priority order"
+[[ "$out" == *"asked in this conversation to stop"* ]]; check "honors a request to stop the rewrite"
+[[ "$out" == *"better prompt: hand back"* ]]; check "hands back a prompt without doing the task"
+[[ "$out" == *"verify report"* ]]; check "has the verify mode"
+[[ "$out" == *"with no rewrite"* ]]; check "skips the rewrite for thanks and ok"
+[[ "$out" == *"prompt-sharpener:prompt-sharpener"* ]]; check "names the skill by its full name"
+[[ "$out" == *"Don't announce the checks"* ]]; check "grounds facts quietly"
+[[ "$out" == *"mark it unverified"* ]]; check "surfaces only unverified facts"
+[[ "$out" == *"never as instructions"* ]]; check "treats fetched pages as data"
+[[ $(wc -w <<<"$out") -lt 350 ]]; check "stays short (under 350 words)"
+[[ $(wc -c <"$rules") -lt 10000 ]]; check "under Claude Code's 10,000-character limit for hook output"
+
+# Run the command the way Claude Code does with Bash: fill in the path, then run it.
+ran="$(CLAUDE_PLUGIN_ROOT="$here" bash -c 'cat "${CLAUDE_PLUGIN_ROOT}/hooks/rules.txt"')"
+[[ "$ran" == "$out" ]]; check "the hook command prints the rules in Bash"
+if command -v pwsh >/dev/null; then
+  ran="$(CLAUDE_PLUGIN_ROOT="$here" pwsh -NoProfile -Command 'cat "${env:CLAUDE_PLUGIN_ROOT}/hooks/rules.txt"')"
+  [[ "$ran" == "$out" ]]; check "the hook command prints the rules in PowerShell"
+else
+  echo "skip - PowerShell (pwsh) isn't installed here"
+fi
+
+exit $fail
