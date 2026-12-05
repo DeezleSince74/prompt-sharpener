@@ -524,14 +524,14 @@ export const register: Register = (on, options) => {
     if (e.props.hasSurvey || text === null) return next(e)
     const { Button, Text } = $.ui.resolve(e)
     // The status reads quietly; the hint after the last " · " is the call to
-    // action: accent color, semibold, and underlined under the pointer.
+    // action, in the accent color and semibold.
     const cut = text.lastIndexOf(' · ')
     const status = cut < 0 ? '' : text.slice(0, cut + 3)
     const hint = cut < 0 ? text : text.slice(cut + 3)
     return (
       <Button key="open-pane" label={text} plain onPress={() => showPane($)}>
         <Text dimColor>{status}</Text>
-        <Text color="suggestion" weight="semibold" hover={{ scope: 'sharpener-row', underline: true }}>
+        <Text color="suggestion" weight="semibold">
           {hint}
         </Text>
       </Button>
