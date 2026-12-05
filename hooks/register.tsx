@@ -60,7 +60,7 @@ async function loadSwitch($: $): Promise<boolean> {
 async function setSwitch($: $, value: boolean): Promise<void> {
   await $.store.set('isOn', value)
   await update($, isOn, () => value)
-  await say($, value ? undefined : 'Sharpener: off')
+  await say($, statusFor(value ? { state: 'on' } : { state: 'off' }))
 }
 
 // Brings the pane into view. Opening an id that is already open only retitles
@@ -71,6 +71,50 @@ async function showPane($: $): Promise<void> {
   await $.ui.close({ id: PANE })
   const result = await $.ui.open({ id: PANE, title: 'Prompt Sharpener' })
   if (!result.isPlaced) $.ui.toast("Couldn't open the Prompt Sharpener pane here. Try /sharpener.")
+}
+
+// ---- the row above the message box ----------------------------------------
+// Each line says what happened, in Prompt Sharpener's voice, then hints at
+// what the pane gives you. `spin` rotates the wording so it changes between
+// replies; it starts over when the plugin reloads, which is fine.
+
+let spin = 0
+
+export type RowState =
+  | { state: 'full'; guesses: number }
+  | { state: 'line'; label?: string }
+  | { state: 'none' }
+  | { state: 'off' }
+  | { state: 'on' }
+
+const pick = (options: readonly string[], turn: number) => options[turn % options.length] ?? ''
+
+export function statusFor(row: RowState, turn = 0): string {
+  switch (row.state) {
+    case 'full': {
+      if (row.guesses === 0) return '✦ Sharpened, no guessing needed · Grab the prompt in the pane ›'
+      const guesses = `${row.guesses} ${row.guesses === 1 ? 'guess' : 'guesses'}`
+      return pick(
+        [
+          `✦ Sharpener honed it · ${guesses} · Wrong one? Fix it in the pane ›`,
+          `✦ Sharpener added an edge · ${guesses} · Correct me in the pane ›`,
+          `✦ Sharpened to a point · ${guesses} · One-click fixes in the pane ›`,
+        ],
+        turn,
+      )
+    }
+    case 'line':
+      return `✦ Sharpener: ${row.label ?? 'Already sharp.'} · ${pick(
+        ['Your tally lives in the pane ›', 'Keep score in the pane ›', 'See the stats in the pane ›'],
+        turn,
+      )}`
+    case 'none':
+      return '✦ Sharpener sat this one out · Past rewrites in the pane ›'
+    case 'off':
+      return '✦ Sharpener is resting · Wake it in the pane ›'
+    case 'on':
+      return '✦ Sharpener is back on the job · Peek at the pane ›'
+  }
 }
 
 // Sets the text of the clickable row above the message box. (The status line
@@ -99,11 +143,11 @@ const FULL = /\*\*Sharpened prompt\*\*[^\n]*\n+```(?:text)?[^\n]*\n([\s\S]*?)\n`
 const ASSUMPTIONS = /^\*\*Assumptions\*\*:?(.*)$/m
 // The one-line form: a branded label ("Prompt Sharpener: Already sharp." and its
 // siblings), or the older "Taking this as:".
-const LINE = /^>\s*\*\*(?:Taking this as:?|Prompt Sharpener:[^*\n]*)\*\*:?\s*(.+)$/m
+const LINE = /^>\s*\*\*(Taking this as:?|Prompt Sharpener:[^*\n]*)\*\*:?\s*(.+)$/m
 
 export function parseRewrite(
   reply: string,
-): Pick<SharpenerRewrite, 'kind' | 'prompt' | 'assumptions'> | null {
+): Pick<SharpenerRewrite, 'kind' | 'prompt' | 'assumptions' | 'label'> | null {
   const full = FULL.exec(reply)
   if (full) {
     const line = ASSUMPTIONS.exec(reply.slice(full.index))?.[1] ?? ''
@@ -115,7 +159,14 @@ export function parseRewrite(
   }
   const one = LINE.exec(reply)
   if (one) {
-    return { kind: 'line', prompt: (one[1] ?? '').replace(/\*\*/g, '').trim(), assumptions: [] }
+    const head = (one[1] ?? '').replace(/^Prompt Sharpener:\s*/, '').trim()
+    const label = head.startsWith('Taking this as') ? undefined : head || undefined
+    return {
+      kind: 'line',
+      prompt: (one[2] ?? '').replace(/\*\*/g, '').trim(),
+      assumptions: [],
+      ...(label ? { label } : {}),
+    }
   }
   return null
 }
@@ -191,7 +242,7 @@ export const register: Register = (on, options) => {
     $.ui.status(undefined)
     const value = await loadSwitch($)
     await loadCounts($)
-    if (!value) await say($, 'Sharpener: off')
+    if (!value) await say($, statusFor({ state: 'off' }))
     void $.ui.open({ id: PANE, title: 'Prompt Sharpener' })
     return next(e)
   })
@@ -268,7 +319,7 @@ export const register: Register = (on, options) => {
 
     const found = parseRewrite(await lastReply($))
     if (found === null) {
-      await say($, 'Sharpener: no rewrite this time')
+      await say($, statusFor({ state: 'none' }, spin++))
       return done
     }
 
@@ -282,12 +333,14 @@ export const register: Register = (on, options) => {
     await update($, selectedId, () => null)
     await bump($, found.kind)
 
-    const n = found.assumptions.length
     await say(
       $,
-      found.kind === 'full'
-        ? `Sharpener: sharpened · ${n} assumption${n === 1 ? '' : 's'}`
-        : 'Sharpener: already sharp',
+      statusFor(
+        found.kind === 'full'
+          ? { state: 'full', guesses: found.assumptions.length }
+          : { state: 'line', label: found.label },
+        spin++,
+      ),
     )
     return done
   })
@@ -469,7 +522,7 @@ export const register: Register = (on, options) => {
     return (
       <Button
         key="open-pane"
-        label={`${text} · Open pane ›`}
+        label={text}
         plain
         dimColor
         onPress={() => showPane($)}

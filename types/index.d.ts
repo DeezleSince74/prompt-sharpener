@@ -15,6 +15,8 @@ export type SharpenerRewrite = {
   prompt: string
   /** The guesses listed on the Assumptions line. */
   assumptions: string[]
+  /** For `line`: the label the reply used, such as "Already sharp.". */
+  label?: string
 }
 
 export type SharpenerCounts = {
