@@ -142,6 +142,9 @@ test('the pane shows the last rewrite and fills a correction, on every surface',
   const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
   expect(await ui.find({ type: 'Text', text: /^full rewrite$/ })).toBeDefined()
   expect(await ui.find({ type: 'Text', text: /^corrections$/ })).toBeDefined()
+  // Says what lasts for the session and what stays on the device.
+  expect(await ui.find({ type: 'Text', text: /^Cleared when the session ends$/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /^Until you press Clear$/ })).toBeDefined()
   await ui.unmount()
   expect((store.get('counts') as any)?.corrections).toBe(2)
 })

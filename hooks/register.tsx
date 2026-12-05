@@ -405,7 +405,7 @@ export const register: Register = (on, options) => {
           <Box borderStyle="round" borderDimColor padding="md">
             <Text size="footnote" dimColor wrap="wrap">
               {on_
-                ? 'Send a request and its sharpened prompt shows up here, ready to copy or correct.'
+                ? 'Send a request and its sharpened prompt shows up here, ready to copy or correct. Rewrites last for this session only; the counts below stay on this device.'
                 : 'The sharpener is off. Turn it on to see your rewrites here.'}
             </Text>
           </Box>
@@ -468,27 +468,44 @@ export const register: Register = (on, options) => {
           </Box>
         )}
 
-        {list.length > 1 && (
+        {/* Session-only: the rewrites themselves, prompt text and all. */}
+        {list.length > 0 && (
           <Box flexDirection="column" gap="xs">
-            {label('THIS SESSION')}
-            {list
-              .slice(-8)
-              .reverse()
-              .map(item => (
-                <Button
-                  key={`h-${item.id}`}
-                  plain
-                  dimColor={item.id !== shown?.id}
-                  label={`${item.id === shown?.id ? '▸ ' : '   '}${clip(item.asked.replace(/\s+/g, ' ').trim(), 52)}`}
-                  onPress={() => update($, selectedId, () => item.id)}
-                />
-              ))}
+            <Box flexDirection="row" justifyContent="space-between" alignItems="center">
+              {label('THIS SESSION')}
+              <Text size="caption" dimColor>
+                Cleared when the session ends
+              </Text>
+            </Box>
+            {list.length === 1 && (
+              <Text size="footnote" dimColor wrap="wrap">
+                Each rewrite from this session lands here.
+              </Text>
+            )}
+            {list.length > 1 &&
+              list
+                .slice(-8)
+                .reverse()
+                .map(item => (
+                  <Button
+                    key={`h-${item.id}`}
+                    plain
+                    dimColor={item.id !== shown?.id}
+                    label={`${item.id === shown?.id ? '▸ ' : '   '}${clip(item.asked.replace(/\s+/g, ' ').trim(), 52)}`}
+                    onPress={() => update($, selectedId, () => item.id)}
+                  />
+                ))}
           </Box>
         )}
 
-        {/* Footer: on-device counts as a stat row. */}
+        {/* Footer: counts kept on this device, across sessions, as a stat row. */}
         <Box flexDirection="column" gap="sm" borderStyle="round" borderDimColor padding="md">
-          {label('ON THIS DEVICE ONLY')}
+          <Box flexDirection="row" justifyContent="space-between" alignItems="center">
+            {label('KEPT ON THIS DEVICE')}
+            <Text size="caption" dimColor>
+              Until you press Clear
+            </Text>
+          </Box>
           <Box flexDirection="row" flexWrap="wrap" columnGap="lg" rowGap="sm">
             {stat(tally.full, 'full rewrite', 'full rewrites')}
             {stat(tally.line, 'one-liner', 'one-liners')}
