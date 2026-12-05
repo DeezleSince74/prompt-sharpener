@@ -56,6 +56,32 @@ A slim row just above the message box says, in a playful line, what happened on 
 reply (for example "Sharpener honed it · 3 guesses" or "Sharpener: Already sharp."),
 then "Click to see the stats." Click it to open the pane.
 
+## In Claude Code Projects
+
+In a Claude Code Project (web, desktop and mobile), it works with nothing to set up:
+
+- **The project conversation** shows the rewrite or the one-line label first, even on a
+  reply that only starts a thread.
+- **Threads** start from the sharpened prompt, assumptions included, and don't show a
+  second rewrite.
+
+The side pane, the row above the message box and the `/sharpener` commands don't appear
+in Projects. For an on/off switch and counts there, paste this into Project settings >
+Memory > Project instructions:
+
+```
+Prompt Sharpener in this project:
+1. "Sharpener off" or "sharpener on" from me: save "Prompt Sharpener: off" in project memory (or remove it), confirm in one line, and don't start a thread. While memory says off, skip the rewrite and the one-line label; keep checking outside facts quietly.
+2. "Sharpener stats" from me: read prompt-sharpener.md in project memory and answer with a short table in the conversation, never as a thread.
+3. After each rewrite or one-line label in the project conversation, update prompt-sharpener.md in project memory: counts only (full rewrites, one-line labels, corrections, replies while off) and the date counting started. Never store prompt text there.
+```
+
+Then say "sharpener off", "sharpener on" or "sharpener stats" in the project
+conversation. These counts live in project memory, which is kept with the project on
+Anthropic's side, unlike the Claude Code counts, which stay on your computer. Claude keeps
+to project memory as an instruction, not a locked setting, so treat the switch as
+reliable but not guaranteed.
+
 ## Every message
 
 In Claude Code it already runs on every message: the plugin's hook adds its directions
@@ -90,7 +116,8 @@ fix and offer to make it.
   Prompt Sharpener rules"; or the note that starts "Prompt Sharpener is turned off" (the
   person ran `/sharpener-off`). With the side pane installed, the full rules sit in the
   system prompt once, under "Prompt Sharpener rules", and each message carries only the
-  reminder. If you find any of these, say the hook is working (and, for the off note,
+  reminder. In Claude Code Projects the side pane doesn't run, so the full rules on
+  every message is normal there. If you find any of these, say the hook is working (and, for the off note,
   that rewrites are off until `/sharpener-on`). If you find none, say the hook didn't
   run and suggest starting a new session; a version before 2.0.0, or an organization
   that allows only its own hooks, also stops it.

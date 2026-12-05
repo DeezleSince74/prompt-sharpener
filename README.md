@@ -89,6 +89,12 @@ The label rotates among *Already sharp*, *No edits needed*, *Sharp as written* a
 its two directions in front of Claude each time you send a message, so there's nothing to
 set up.
 
+**Claude Code Projects** (web, desktop, mobile): every message in the project
+conversation, and threads start from the sharpened prompt without rewriting it again.
+The side pane and `/sharpener` commands don't appear there. For an on/off switch and
+counts, paste the short block from `/prompt-sharpener:help` into your project
+instructions.
+
 **Cowork and Claude chat** (web, desktop, mobile): Claude uses it on its own for most
 requests, and keeps using it for the rest of a conversation once it starts. On a message
 that already looks complete, Claude may skip it. To be sure for one message, start with

@@ -20,6 +20,10 @@
   `rulesMode` option to `every` to go back. Cowork and Claude chat are unchanged.
 - The hook now prints `hooks/rules.json`, the same directions as structured hook output,
   built from `hooks/rules.txt` by `scripts/build-rules.mjs`. Still one `cat` command.
+- Works in Claude Code Projects: a reply that only starts a thread or task still opens
+  with the rewrite or label, and a task another agent hands over is done as given, with
+  no second rewrite. The help and docs add a short project-instructions block for
+  "sharpener off", "sharpener on" and "sharpener stats" (counts kept in project memory).
 - `/prompt-sharpener:help` and the README now explain the side pane and the
   `/sharpener` commands, and the help's setup check accepts the one-line reminder as a
   sign the hook is working.

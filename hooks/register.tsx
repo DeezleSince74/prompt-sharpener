@@ -202,9 +202,8 @@ async function rulesText($: $): Promise<string> {
     const raw = await $.fs.read(`${$.plugin.root}/hooks/rules.txt`)
     const body = raw.split('\n').slice(1).join('\n').trim()
     rules =
-      'Prompt Sharpener rules. They apply to each message the user types to you directly, ' +
-      'not to tasks another agent hands you.\n' +
-      body
+      // rules.txt itself says the rules cover typed messages, not tasks from another agent.
+      'Prompt Sharpener rules.\n' + body
   }
   return rules
 }

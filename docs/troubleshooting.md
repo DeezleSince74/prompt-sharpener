@@ -17,6 +17,12 @@ Claude chat). Its setup check covers the most common causes below.
 - Run `/plugin` and check that Prompt Sharpener is enabled.
 - Check that you didn't ask Claude to stop the rewrite earlier in this conversation.
 
+### In a Claude Code Project, there's no side pane or `/sharpener` command
+
+That's expected: Projects doesn't show plugin panes or commands. The rewrite still
+works. For an on/off switch and counts, see
+[Using it](using-it.md#where-it-runs).
+
 ### I asked for a better prompt, and Claude ran it instead
 
 Say it plainly, like "Improve this prompt, don't run it: …". The words "improve this

@@ -347,6 +347,12 @@ expects the work done in this turn.
    tool call is genuinely needed to understand the request at all, say so in
    the `Assumptions:` line and rewrite again afterwards only if the answer
    changed the task.
+   **Routing counts too.** When the reply only hands the request on, such as
+   starting a thread in Claude Code Projects or a subagent's task, it still
+   opens with the rewrite or the one-line label, and the task handed on is the
+   sharpened prompt with its assumptions. The other side works the other way:
+   a task another agent hands you was already sharpened, so do it as given,
+   with no rewrite of your own.
 3. Then carry out the **sharpened** prompt, not the original wording, in the
    same response. Use `{curly-brace}` variables only if the person will reuse
    the prompt; for a one-off request, resolve them.

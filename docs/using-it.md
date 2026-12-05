@@ -14,6 +14,25 @@ it are one phrase away.
 **Claude Code** (terminal, IDE, desktop Code tab): every message, with nothing to set
 up. The plugin's hook adds its directions each time you send a message.
 
+**Claude Code Projects** (web, desktop, mobile): every message in the project
+conversation, with nothing to set up. A reply that only starts a thread still opens with
+the rewrite or label, and the thread starts from the sharpened prompt without rewriting
+it again. The side pane, the row above the message box and the `/sharpener` commands
+don't appear in Projects.
+
+For an on/off switch and counts in a project, paste this into Project settings > Memory >
+Project instructions, then say "sharpener off", "sharpener on" or "sharpener stats":
+
+```
+Prompt Sharpener in this project:
+1. "Sharpener off" or "sharpener on" from me: save "Prompt Sharpener: off" in project memory (or remove it), confirm in one line, and don't start a thread. While memory says off, skip the rewrite and the one-line label; keep checking outside facts quietly.
+2. "Sharpener stats" from me: read prompt-sharpener.md in project memory and answer with a short table in the conversation, never as a thread.
+3. After each rewrite or one-line label in the project conversation, update prompt-sharpener.md in project memory: counts only (full rewrites, one-line labels, corrections, replies while off) and the date counting started. Never store prompt text there.
+```
+
+These counts live in project memory, kept with the project on Anthropic's side, unlike the
+Claude Code counts, which stay on your computer.
+
 **Cowork and Claude chat** (web, desktop, mobile): Claude uses it on its own for most
 requests, including clear ones, and for the rest of the conversation once it has
 started. On a message that already looks complete, Claude may skip it. To be sure for
