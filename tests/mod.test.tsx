@@ -194,7 +194,10 @@ test('the row above the message box shows the status and opens the pane', async 
 
   const ui = await $.ui.mount(BAND as any)
   const row: any = await ui.find({ type: 'Button', key: 'open-pane' })
-  expect(row?.props?.label ?? row?.label).toMatch(/^✦ Sharpener honed it · 3 guesses · Wrong one\? Fix it in the pane ›$/)
+  expect(row?.props?.label ?? row?.label).toMatch(/^✦ Sharpener honed it · 3 guesses · Wrong one\? Fix it in the pane →$/)
+  // The hint is drawn on its own, as the link-like part of the row.
+  const hint: any = await ui.find({ type: 'Text', text: /^Wrong one\? Fix it in the pane →$/ })
+  expect(hint?.props?.color ?? hint?.color).toBe('suggestion')
   calls.length = 0
   await ui.press({ key: 'open-pane' })
   // Close, then open: an already-open pane only retitles, so this brings it back into view.
@@ -203,14 +206,14 @@ test('the row above the message box shows the status and opens the pane', async 
 })
 
 test('the row speaks in the Prompt Sharpener voice and rotates', async () => {
-  expect(statusFor({ state: 'full', guesses: 1 }, 1)).toBe('✦ Sharpener added an edge · 1 guess · Correct me in the pane ›')
+  expect(statusFor({ state: 'full', guesses: 1 }, 1)).toBe('✦ Sharpener added an edge · 1 guess · Correct me in the pane →')
   expect(statusFor({ state: 'full', guesses: 2 }, 3)).toMatch(/^✦ Sharpener honed it · 2 guesses/)
   expect(statusFor({ state: 'full', guesses: 0 })).toMatch(/no guessing needed/)
   expect(statusFor({ state: 'line', label: 'Nothing to sharpen.' }, 2)).toBe(
-    '✦ Sharpener: Nothing to sharpen. · See the stats in the pane ›',
+    '✦ Sharpener: Nothing to sharpen. · See the stats in the pane →',
   )
   expect(statusFor({ state: 'line' })).toMatch(/^✦ Sharpener: Already sharp\./)
   expect(statusFor({ state: 'none' })).toMatch(/sat this one out/)
   expect(statusFor({ state: 'off' })).toMatch(/resting · Wake it in the pane/)
-  for (const turn of [0, 1, 2]) expect(statusFor({ state: 'full', guesses: 3 }, turn)).toMatch(/pane ›$/)
+  for (const turn of [0, 1, 2]) expect(statusFor({ state: 'full', guesses: 3 }, turn)).toMatch(/pane →$/)
 })

@@ -92,28 +92,28 @@ const pick = (options: readonly string[], turn: number) => options[turn % option
 export function statusFor(row: RowState, turn = 0): string {
   switch (row.state) {
     case 'full': {
-      if (row.guesses === 0) return '✦ Sharpened, no guessing needed · Grab the prompt in the pane ›'
+      if (row.guesses === 0) return '✦ Sharpened, no guessing needed · Grab the prompt in the pane →'
       const guesses = `${row.guesses} ${row.guesses === 1 ? 'guess' : 'guesses'}`
       return pick(
         [
-          `✦ Sharpener honed it · ${guesses} · Wrong one? Fix it in the pane ›`,
-          `✦ Sharpener added an edge · ${guesses} · Correct me in the pane ›`,
-          `✦ Sharpened to a point · ${guesses} · One-click fixes in the pane ›`,
+          `✦ Sharpener honed it · ${guesses} · Wrong one? Fix it in the pane →`,
+          `✦ Sharpener added an edge · ${guesses} · Correct me in the pane →`,
+          `✦ Sharpened to a point · ${guesses} · One-click fixes in the pane →`,
         ],
         turn,
       )
     }
     case 'line':
       return `✦ Sharpener: ${row.label ?? 'Already sharp.'} · ${pick(
-        ['Your tally lives in the pane ›', 'Keep score in the pane ›', 'See the stats in the pane ›'],
+        ['Your tally lives in the pane →', 'Keep score in the pane →', 'See the stats in the pane →'],
         turn,
       )}`
     case 'none':
-      return '✦ Sharpener sat this one out · Past rewrites in the pane ›'
+      return '✦ Sharpener sat this one out · Past rewrites in the pane →'
     case 'off':
-      return '✦ Sharpener is resting · Wake it in the pane ›'
+      return '✦ Sharpener is resting · Wake it in the pane →'
     case 'on':
-      return '✦ Sharpener is back on the job · Peek at the pane ›'
+      return '✦ Sharpener is back on the job · Peek at the pane →'
   }
 }
 
@@ -518,15 +518,19 @@ export const register: Register = (on, options) => {
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
     const text = await read($, statusText)
     if (e.props.hasSurvey || text === null) return next(e)
-    const { Button } = $.ui.resolve(e)
+    const { Button, Text } = $.ui.resolve(e)
+    // The status reads quietly; the hint after the last " · " is the call to
+    // action: accent color, semibold, and underlined under the pointer.
+    const cut = text.lastIndexOf(' · ')
+    const status = cut < 0 ? '' : text.slice(0, cut + 3)
+    const hint = cut < 0 ? text : text.slice(cut + 3)
     return (
-      <Button
-        key="open-pane"
-        label={text}
-        plain
-        dimColor
-        onPress={() => showPane($)}
-      />
+      <Button key="open-pane" label={text} plain onPress={() => showPane($)}>
+        <Text dimColor>{status}</Text>
+        <Text color="suggestion" weight="semibold" hover={{ scope: 'sharpener-row', underline: true }}>
+          {hint}
+        </Text>
+      </Button>
     )
   })
 
