@@ -26,8 +26,8 @@ description asks to be used on every request, and lists what to do in order:
 1. You asked to stop showing the rewrite: just do the work.
 2. You asked for a better prompt: hand it back and stop.
 3. You asked to verify something: a claim-by-claim report.
-4. Your request is short or vague: the full rewrite and an Assumptions line, then the work.
-5. Your request is clear: one quoted **Taking this as:** line, then the work.
+4. Your request leaves anything to fill in, which is most requests: the full rewrite and an Assumptions line, then the work.
+5. Your request already says everything a great prompt would: one quoted **Taking this as:** line, then the work.
 6. Your message isn't a request, like "thanks": a normal reply.
 
 Once the skill has loaded, it tells Claude to keep using it for the rest of the

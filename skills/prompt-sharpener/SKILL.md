@@ -1,6 +1,6 @@
 ---
 name: prompt-sharpener
-description: "Use on every request, including ones that look clear, and keep applying it to every later message in the conversation. Rewrites the request into a clear, complete prompt, shows it first with one line of assumptions, then does the work; quietly checks outside facts (versions, prices, commands, limits, API shapes, rules) against current sources before stating them. Priority, first match wins: (1) asked to stop showing the rewrite: just do the work; (2) asked to improve, sharpen, rewrite or fix a prompt: return the better prompt and stop; (3) asked to verify a claim (\"verify this\", \"is this current\", \"check the docs\"): verify report; (4) short, vague, or missing audience, format, length or scope: full rewrite, then the work; (5) clear and specific: one \"Taking this as: ...\" line, then the work; (6) not a request (thanks, ok): reply normally."
+description: "Use on every request, including ones that look clear, and keep applying it to every later message in the conversation. Rewrites the request into a clear, complete prompt, shows it first with one line of assumptions, then does the work; quietly checks outside facts (versions, prices, commands, limits, API shapes, rules) against current sources before stating them. Priority, first match wins: (1) asked to stop showing the rewrite: just do the work; (2) asked to improve, sharpen, rewrite or fix a prompt: return the better prompt and stop; (3) asked to verify a claim (\"verify this\", \"is this current\", \"check the docs\"): verify report; (4) anything left to fill in (audience, format, length, scope, detail), the default: full rewrite, then the work; (5) already complete, so a rewrite would add nothing: one \"Taking this as: ...\" line, then the work; (6) not a request (thanks, ok): reply normally."
 ---
 
 # Prompt Sharpener
@@ -67,11 +67,14 @@ standing rule loaded the skill or Claude loaded it on its own.
    sharpened prompt and the rationale, then stop.
 3. **The person asked to check facts** ("verify this", "is this still
    current?", "check the docs on…"). Verify mode.
-4. **The request is short, vague, or missing details** such as audience,
-   format, length or scope. Inline mode with the full rewrite block and the
-   **Assumptions** line, then the work.
-5. **The request is clear and specific.** Inline mode with the one-line
-   `> **Taking this as:** ...` form, then the work.
+4. **The request leaves anything to fill in**: audience, format, length,
+   scope, detail, or what done looks like. This includes short follow-up
+   questions. Inline mode with the full rewrite block and the
+   **Assumptions** line, then the work. This is the default: people keep
+   requests short on purpose, so when unsure, choose this one.
+5. **The request already states everything the best prompt would need**, so
+   a rewrite would add nothing. Inline mode with the one-line
+   `> **Taking this as:** ...` form, then the work. Use it rarely.
 6. **The message isn't a request**: thanks, "ok", or an answer to a question
    you asked. No rewrite; just reply.
 

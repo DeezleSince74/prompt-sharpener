@@ -24,6 +24,9 @@
 - No length limit on the rewritten prompt. Short requests are usually short on purpose, so
   the rewrite fills every gap at whatever length the best prompt needs, and cuts only
   lines that wouldn't change the result.
+- The full rewrite is now the default. The one-line **Taking this as:** form is only for
+  requests that already say everything a great prompt would, so short requests and
+  follow-up questions get their gaps filled.
 - Needs a verified organization to be listed in the plugin Directory, which accepts
   hooks only from verified organizations.
 
