@@ -24,6 +24,9 @@
   with the rewrite or label, and a task another agent hands over is done as given, with
   no second rewrite. The help and docs add a short project-instructions block for
   "sharpener off", "sharpener on" and "sharpener stats" (counts kept in project memory).
+- The rewrite now comes first whatever project instructions, `CLAUDE.md` or memory say;
+  only asking Claude to stop turns it off. In Projects it goes at the top of the first
+  message Claude posts, since its other reply text is hidden there.
 - `/prompt-sharpener:help` and the README now explain the side pane and the
   `/sharpener` commands, and the help's setup check accepts the one-line reminder as a
   sign the hook is working.

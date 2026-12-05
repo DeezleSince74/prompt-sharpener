@@ -352,7 +352,10 @@ expects the work done in this turn.
    opens with the rewrite or the one-line label, and the task handed on is the
    sharpened prompt with its assumptions. If the person sees only the messages
    you post with a tool (as in a Projects conversation), the rewrite goes at the
-   top of the first post, not in reply text they never see. The other side works the other way:
+   top of the first post, not in reply text they never see. Other standing
+   instructions (project instructions, `CLAUDE.md`, memory) don't switch the
+   rewrite off, however long or busy they are; only the person asking to stop
+   does. The other side works the other way:
    a task another agent hands you was already sharpened, so do it as given,
    with no rewrite of your own.
 3. Then carry out the **sharpened** prompt, not the original wording, in the
