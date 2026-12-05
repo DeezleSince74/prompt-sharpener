@@ -10,7 +10,7 @@ every message (see [Where it runs](#where-it-runs)).
 
 1. **It rewrites your request into a clear prompt, and shows you that first.** Before
    Claude starts any work, the reply opens with your request rewritten as a complete
-   prompt, followed by one line starting "Assumptions:". That line lists what Claude
+   prompt under a bold **Sharpened prompt** label, followed by one **Assumptions** line. That line lists what Claude
    guessed, such as the audience, format or scope. If a guess is wrong, you can see it right
    away and correct it, instead of finding out at the end. Then Claude does the
    rewritten task in the same reply.
@@ -34,14 +34,17 @@ write a blog post about dogs
 
 The reply starts with:
 
-```
+**Sharpened prompt**
+```text
 Write an engaging, beginner-friendly blog post (700–900 words) for first-time
 dog owners: choosing a breed that fits your life, what the first month involves,
 and the ongoing time and cost. Warm, practical tone; 3–4 sections with subheadings.
 ```
-Assumptions: first-time owners as the audience, a practical how-to angle, about 800 words.
+**Assumptions** · first-time owners as the audience · a practical how-to angle · about 800 words
 
-Then the finished post follows.
+Then the finished post follows. A clear request gets one line instead:
+
+> **Taking this as:** rename `utils.js` to `helpers.js` and update every import.
 
 ## Example prompts
 

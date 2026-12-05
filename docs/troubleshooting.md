@@ -29,7 +29,7 @@ facts instead of flagging them.
 
 ### The rewrite feels like too much for quick questions
 
-For a short request, the rewrite is a single "Taking this as: …" line. If you'd rather
+For a short request, the rewrite is a single quoted **Taking this as:** line. If you'd rather
 not see it at all for a while, ask Claude to stop showing it for this conversation.
 
 ### Another plugin also asks for a rewrite

@@ -20,8 +20,9 @@ minute.
 Prompt Sharpener does two things:
 
 1. **Shows the request it heard.** Before doing the work, Claude rewrites your request
-   as a clear, complete prompt and adds one line starting "Assumptions:" with its
-   guesses. A clear request gets a single "Taking this as: ..." line instead. If a guess
+   as a clear, complete prompt under a bold "Sharpened prompt" label, and adds one bold
+   "Assumptions" line with its guesses. A clear request gets a single quoted "Taking this
+   as:" line instead. If a guess
    is wrong, say so and Claude redoes the work.
 2. **Checks outside facts quietly.** Versions, prices, commands, limits and rules get
    checked against current sources. You only hear about a fact when it couldn't be

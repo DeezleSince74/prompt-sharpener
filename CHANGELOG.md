@@ -14,6 +14,9 @@
 - The every-message line is now for Cowork and Claude chat only. In Claude Code you can
   delete it; leaving it in does no harm.
 - `/prompt-sharpener:help` checks whether the hook ran.
+- A cleaner look. The rewrite now sits under a bold **Sharpened prompt** label in a code
+  block with a copy button, and the guesses follow on one bold **Assumptions** line,
+  separated by dots. A clear request gets one quoted **Taking this as:** line.
 - Needs a verified organization to be listed in the plugin Directory, which accepts
   hooks only from verified organizations.
 

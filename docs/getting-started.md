@@ -50,9 +50,11 @@ write a blog post about dogs
 
 The reply comes in three parts:
 
-1. **The rewritten prompt**, in a code block. It fills in the audience, length, angle,
-   tone and structure your request left open.
-2. **One Assumptions line.** It lists the guesses Claude made to fill those gaps.
+1. **The rewritten prompt**, under a bold "Sharpened prompt" label, in a code block with
+   a copy button. It fills in the audience, length, angle, tone and structure your
+   request left open.
+2. **One Assumptions line.** It lists the guesses Claude made to fill those gaps, each
+   after a dot, so a wrong one is easy to spot.
 3. **The finished work**, done from the rewritten prompt, not your original words.
 
 ![An example reply showing the rewritten prompt, the Assumptions line and the start of the post](images/reply.png)
@@ -67,7 +69,7 @@ Here is the same thing for real, in the Claude desktop app's Code tab:
 families with kids". Claude redoes the work with the fix.
 
 **For very short requests,** like "what time is it in Tokyo", the rewrite shrinks to one
-line that starts with "Taking this as:".
+quoted line that starts with **Taking this as:**.
 
 **For tips and a setup check,** type `/prompt-sharpener:help`.
 

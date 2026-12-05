@@ -68,9 +68,9 @@ standing rule loaded the skill or Claude loaded it on its own.
    current?", "check the docs on…"). Verify mode.
 4. **The request is short, vague, or missing details** such as audience,
    format, length or scope. Inline mode with the full rewrite block and the
-   `Assumptions:` line, then the work.
+   **Assumptions** line, then the work.
 5. **The request is clear and specific.** Inline mode with the one-line
-   "Taking this as: ..." form, then the work.
+   `> **Taking this as:** ...` form, then the work.
 6. **The message isn't a request**: thanks, "ok", or an answer to a question
    you asked. No rewrite; just reply.
 
@@ -80,7 +80,7 @@ standing rule loaded the skill or Claude loaded it on its own.
 | `Improve this prompt: summarize this article` | 2 | A better prompt and what changed; then stop |
 | `verify this: Python 3.8 still gets security fixes` | 3 | A claim-by-claim report |
 | `write a blog post about dogs` | 4 | A rewrite block and an Assumptions line |
-| `rename utils.js to helpers.js` | 5 | "Taking this as: ..." |
+| `rename utils.js to helpers.js` | 5 | A quoted **Taking this as:** line |
 | `thanks, that worked` | 6 | Nothing extra |
 
 When two rules seem to fit, the lower number wins: an explicit ask from the
@@ -274,11 +274,27 @@ expects the work done in this turn.
    in inline mode a clarifying question costs the person a whole round-trip on
    a request they expected to just get done, so ask only when the gap would
    send the work somewhere materially different.
-2. Show the sharpened prompt **briefly** — a short code block, then one line
-   beginning `Assumptions:` listing what you guessed. Skip the full "What
-   changed and why" rationale; the person did not ask for a prompting lesson.
-   Keep the whole block to a handful of lines. For a trivial request, a single
-   line (`Taking this as: …`) is enough.
+2. Show the sharpened prompt **briefly**, in this exact Markdown format: a
+   line holding only `**Sharpened prompt**`; a short code block tagged `text`
+   with the rewritten prompt (the tag gives it a copy button); then one line
+   starting `**Assumptions**` that lists what you guessed as short phrases,
+   each after a middle dot ` · `. Skip the full "What changed and why"
+   rationale; the person did not ask for a prompting lesson. Keep the whole
+   block to a handful of lines. For a clear or trivial request, one quoted
+   line is enough: `> **Taking this as:** …`.
+
+   ````
+   **Sharpened prompt**
+   ```text
+   Write a 700–900 word blog post for first-time dog owners on choosing a
+   breed, the first month, and the real time and cost.
+   ```
+   **Assumptions** · first-time owners · practical how-to angle · about 800 words
+   ````
+
+   ```
+   > **Taking this as:** rename `utils.js` to `helpers.js` and update every import.
+   ```
 
    **Send it before the first tool call.** In inline mode this block is the
    first thing in the turn, written as plain text ahead of any skill load,
@@ -391,8 +407,8 @@ Requirements:
   dog health, training, a specific breed), tell me and I'll re-tune it.
 
 **The same prompt in inline mode** would show the sharpened prompt block, one
-line of assumptions (`Assumptions: first-time owners as the audience, a
-practical how-to angle, ~800 words`), and then the finished blog post.
+line of assumptions (`**Assumptions** · first-time owners · practical how-to
+angle · about 800 words`), and then the finished blog post.
 
 ## Reference files
 
