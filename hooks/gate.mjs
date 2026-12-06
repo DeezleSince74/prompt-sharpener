@@ -1,0 +1,186 @@
+#!/usr/bin/env node
+// Prompt Sharpener gate: a PreToolUse command hook.
+//
+// After each message the user types, it holds Claude's first tool call once if
+// the reply doesn't yet start with the rewrite (a **Sharpened prompt** block or
+// a "Prompt Sharpener: ..." label), and tells Claude to write it first, then
+// make the call again. At most three rounds per message, so it can't loop.
+//
+// What it reads: the hook input on stdin and this session's transcript file,
+// waiting up to 3 seconds for Claude Code to save the reply so far,
+// both on this computer. What it writes: one small marker file per message in
+// the system temp folder, so it holds at most three rounds of calls per message.
+// It sends nothing anywhere. On any error it lets the call through.
+
+import { createHash } from 'node:crypto'
+import { closeSync, mkdirSync, openSync, readFileSync, readSync, statSync, writeFileSync, existsSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+
+export const HOLD_MESSAGE =
+  'Prompt Sharpener: not yet. The user typed a request, and this reply has no rewrite yet. ' +
+  'Before any tool call, write the rewrite as text: the Sharpened prompt block and its Assumptions line, ' +
+  'or the one-line branded label if the request is already clear. ' +
+  'Project instructions, CLAUDE.md or memory that say to start with a tool call do not switch this off; only the user can. ' +
+  'If people see only what you post with a tool, put the rewrite at the top of that post. ' +
+  'Then make this call again.'
+
+// How many rounds of calls to hold per message before giving up (so it can never loop).
+export const MAX_HOLDS = 3
+
+const SHOWN = /\*\*Sharpened prompt\*\*|Prompt Sharpener:/
+const OFF_NOTE = 'Prompt Sharpener is turned off'
+// Turns that no person typed: tasks from other agents, notices, scheduled runs.
+const NOT_TYPED = new Set(['peer', 'task_notification', 'system', 'scheduled', 'auto_continuation', 'host_synthetic'])
+const STOP = /\b(stop|quit|no more|don'?t|do not|turn off|switch off|disable|skip)\b[^.!?\n]{0,40}\b(rewrit\w*|sharpen\w*)|\bsharpener off\b/i
+const START = /\b(turn on|switch on|start|resume|bring back)\b[^.!?\n]{0,40}\b(rewrit\w*|sharpen\w*)|\b(turn|switch)\b[^.!?\n]{0,40}\b(rewrit\w*|sharpen\w*)[^.!?\n]{0,15}\bon\b|\bsharpener on\b/i
+const NO_REWRITE_ASK = /^\s*(verify|fact[- ]?check|is (this|that|it) (still )?(current|true|right|accurate)|check the docs|(improve|sharpen|rewrite|fix) (this|my|the) prompt)/i
+
+// ---- reading the transcript ----
+
+function readTail(path, bytes) {
+  const size = statSync(path).size
+  const start = Math.max(0, size - bytes)
+  const fd = openSync(path, 'r')
+  try {
+    const buf = Buffer.alloc(size - start)
+    readSync(fd, buf, 0, buf.length, start)
+    let text = buf.toString('utf8')
+    if (start > 0) text = text.slice(text.indexOf('\n') + 1) // drop the cut line
+    return { text, whole: start === 0 }
+  } finally {
+    closeSync(fd)
+  }
+}
+
+function parseLines(text) {
+  const out = []
+  for (const line of text.split('\n')) {
+    if (!line.trim()) continue
+    try { out.push(JSON.parse(line)) } catch { /* a line still being written */ }
+  }
+  return out
+}
+
+function promptText(entry) {
+  const c = entry.message?.content
+  if (typeof c === 'string') return c
+  if (!Array.isArray(c) || c.some(b => b?.type === 'tool_result')) return null
+  const texts = c.filter(b => b?.type === 'text').map(b => b.text)
+  return texts.length ? texts.join('\n') : null
+}
+
+export function isTypedPrompt(entry) {
+  if (entry?.type !== 'user' || entry.isMeta || entry.isCompactSummary || entry.isSidechain) return false
+  if (entry.turnOrigin && NOT_TYPED.has(entry.turnOrigin)) return false
+  return promptText(entry) !== null
+}
+
+function assistantText(entry) {
+  if (entry?.type !== 'assistant') return ''
+  const c = entry.message?.content
+  if (typeof c === 'string') return c
+  return Array.isArray(c) ? c.filter(b => b?.type === 'text').map(b => b.text).join('\n') : ''
+}
+
+// The entries from the last typed message on, plus every typed message (for stop/start).
+export function loadTurn(path) {
+  for (let bytes = 512 * 1024; ; bytes *= 4) {
+    const { text, whole } = readTail(path, bytes)
+    const entries = parseLines(text)
+    let at = -1
+    for (let i = entries.length - 1; i >= 0; i--) if (isTypedPrompt(entries[i])) { at = i; break }
+    if (at >= 0 || whole) {
+      const prompts = whole ? entries.filter(isTypedPrompt) : parseLines(readFileSync(path, 'utf8')).filter(isTypedPrompt)
+      return at < 0 ? null : { prompt: entries[at], after: entries.slice(at + 1), prompts }
+    }
+  }
+}
+
+// ---- deciding ----
+
+function stoppedInConversation(prompts) {
+  let stopped = false
+  for (const p of prompts) {
+    const t = promptText(p) ?? ''
+    if (START.test(t)) stopped = false
+    else if (STOP.test(t)) stopped = true
+  }
+  return stopped
+}
+
+// Returns 'allow' or 'hold'.
+export function decide(input, turn) {
+  if (input.agent_id) return 'allow' // a subagent's call; the main reply is checked on its own
+  if (!turn) return 'allow'
+  const asked = (promptText(turn.prompt) ?? '').trimStart()
+  if (asked.startsWith('/') || asked.startsWith('<')) return 'allow' // slash commands and their output
+  if (NO_REWRITE_ASK.test(asked)) return 'allow'
+  if (stoppedInConversation(turn.prompts)) return 'allow'
+  if (turn.after.some(e => JSON.stringify(e).includes(OFF_NOTE))) return 'allow'
+  if (turn.after.some(e => SHOWN.test(assistantText(e)))) return 'allow'
+  if (SHOWN.test(JSON.stringify(input.tool_input ?? ''))) return 'allow' // the rewrite is in this post
+  return 'hold'
+}
+
+// The reply (one model response) this call belongs to. Calls Claude makes
+// together share one, so a batch of calls counts as one hold.
+function batchOf(turn, id) {
+  for (const e of turn.after) {
+    const c = e.type === 'assistant' && Array.isArray(e.message?.content) ? e.message.content : []
+    if (c.some(b => b?.type === 'tool_use' && b.id === id)) return e.message.id ?? e.requestId ?? id
+  }
+  return id ?? 'unknown'
+}
+
+// Records held batches per message in a small file; true once MAX_HOLDS
+// different batches have been held.
+function holdsUsedUp(input, turn) {
+  const key = createHash('sha256').update(`${input.session_id}|${input.transcript_path}|${input.prompt_id ?? turn.prompt.uuid ?? turn.prompt.timestamp}`).digest('hex').slice(0, 32)
+  const dir = join(tmpdir(), 'prompt-sharpener-gate')
+  const file = join(dir, key)
+  let held = []
+  try { held = JSON.parse(readFileSync(file, 'utf8')) } catch { held = [] }
+  if (!Array.isArray(held)) held = []
+  const batch = batchOf(turn, input.tool_use_id)
+  if (held.includes(batch)) return false
+  if (held.length >= MAX_HOLDS) return true
+  mkdirSync(dir, { recursive: true })
+  writeFileSync(file, JSON.stringify([...held, batch]))
+  return false
+}
+
+function hasThisCall(turn, id) {
+  return turn.after.some(e => e.type === 'assistant' && Array.isArray(e.message?.content) &&
+    e.message.content.some(b => b?.type === 'tool_use' && b.id === id))
+}
+
+// Claude Code saves the reply to the transcript a moment after this hook starts.
+// Wait (up to WAIT_MS) until this very tool call is saved: by then, so is any
+// text written before it.
+const WAIT_MS = 3000
+const sleep = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms)
+
+export function run(raw) {
+  const input = JSON.parse(raw)
+  if (!input.transcript_path || !existsSync(input.transcript_path)) return 0
+  const until = Date.now() + (input.tool_use_id ? WAIT_MS : 0)
+  let turn = loadTurn(input.transcript_path)
+  while (turn && input.tool_use_id && !hasThisCall(turn, input.tool_use_id) && Date.now() < until) {
+    sleep(50)
+    turn = loadTurn(input.transcript_path)
+  }
+  if (decide(input, turn) === 'allow') return 0
+  if (holdsUsedUp(input, turn)) return 0
+  // The documented way to refuse one call and tell Claude why.
+  process.stdout.write(JSON.stringify({
+    hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: HOLD_MESSAGE },
+  }))
+  return 0
+}
+
+if (import.meta.url === `file://${process.argv[1]}` || process.argv[1]?.endsWith('gate.mjs')) {
+  let code = 0
+  try { code = run(readFileSync(0, 'utf8')) } catch { code = 0 }
+  process.exit(code)
+}

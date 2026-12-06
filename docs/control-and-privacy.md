@@ -15,10 +15,14 @@ organization tell Claude.
 
 ## What it reads and writes
 
-The plugin is a skill, its reference guides, one hook and, in Claude Code, one mod. The
-hook runs one command each time you send a message: `cat`, which prints the plugin's own
-`hooks/rules.json`. It doesn't read your message, your files or your settings, writes
-nothing, and never goes online.
+The plugin is a skill, its reference guides, two hooks and, in Claude Code, one mod. The
+rules hook runs one command each time you send a message: `cat`, which prints the
+plugin's own `hooks/rules.json`. It reads nothing else and writes nothing.
+
+The gate runs right before Claude uses a tool. It reads the current conversation's
+transcript file on your computer to check that the reply showed the rewrite first, and
+keeps a tiny counter per message in your temp folder so it never holds more than three
+rounds. It needs Node.js; without it, the gate just doesn't run. Neither hook goes online.
 
 The mod (Claude Code only) reads the current conversation to show the latest rewrite in
 its pane. It keeps two things on your computer, in Claude Code's plugin storage: whether
@@ -36,8 +40,10 @@ The plugin collects nothing and sends nothing anywhere. There's no server, no te
 
 ## Security
 
-The plugin's only command is the hook's `cat`, which prints a text file that ships with
-it. It has no scripts and no server (see [How it works](how-it-works.md)). To report a
+The plugin runs two fixed commands: the rules hook's `cat`, which prints a text file that
+ships with it, and the gate, a short Node.js script that reads the current conversation's
+transcript on your computer. Neither goes online, and there's no server (see
+[How it works](how-it-works.md)). To report a
 security problem privately, use this repository's **Security** tab on GitHub.
 [SECURITY.md](../SECURITY.md) has the details.
 

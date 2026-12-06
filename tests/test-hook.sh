@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Checks the UserPromptSubmit hook: the command it runs and the text it prints.
+# Checks the hooks: the commands they run, the rules text, and the gate.
 # No model calls.
 set -u
 here="$(cd "$(dirname "$0")/.." && pwd)"
@@ -8,14 +8,29 @@ fail=0
 # Call right after a test: reports that test's result under a name.
 check() { if [[ $? -eq 0 ]]; then echo "ok   - $1"; else echo "FAIL - $1"; fail=1; fi; }
 
-# The command must read the rules file and do nothing else. `cat` works in Bash on
-# macOS, Linux and Git Bash, and in PowerShell on Windows (where `cat` means
-# Get-Content), which is where Claude Code runs hooks when Git Bash is missing.
-cmd="$(grep '"command": ' "$here/hooks/hooks.json" | sed 's/^ *//')"
-[[ "$cmd" == '"command": "cat \"${CLAUDE_PLUGIN_ROOT}/hooks/rules.json\"",' ]]; check "hooks.json runs exactly: cat \"\${CLAUDE_PLUGIN_ROOT}/hooks/rules.json\""
-[[ $(grep -c '"command": ' "$here/hooks/hooks.json") -eq 1 ]]; check "hooks.json has one command"
-[[ $(grep -c '"UserPromptSubmit"' "$here/hooks/hooks.json") -eq 1 ]]; check "it runs on UserPromptSubmit and nothing else"
-! grep -q '"shell"\|"args"' "$here/hooks/hooks.json"; check "no shell or args override, so both default shells run it"
+# Two command hooks, each in its own event, each one plain command.
+# UserPromptSubmit: `cat` the rules. `cat` works in Bash on macOS, Linux and Git
+# Bash, and in PowerShell on Windows (where `cat` means Get-Content), which is
+# where Claude Code runs hooks when Git Bash is missing.
+# PreToolUse: the gate, a Node script that reads only this session's transcript.
+hooks_json="$here/hooks/hooks.json"
+cmds="$(python3 -I -c 'import json,sys
+d=json.load(open(sys.argv[1]))["hooks"]
+for ev,groups in sorted(d.items()):
+  for g in groups:
+    for h in g["hooks"]: print(ev+"\t"+g.get("matcher","")+"\t"+h["type"]+"\t"+h["command"])' "$hooks_json")"
+expected="$(printf '%s\t%s\t%s\t%s\n' PreToolUse '*' command 'node "${CLAUDE_PLUGIN_ROOT}/hooks/gate.mjs"' UserPromptSubmit '' command 'cat "${CLAUDE_PLUGIN_ROOT}/hooks/rules.json"')"
+[[ "$cmds" == "$expected" ]]; check "hooks.json runs exactly two commands: cat the rules (UserPromptSubmit) and the gate (PreToolUse, every tool)"
+! grep -q '"shell"\|"args"' "$hooks_json"; check "no shell or args override, so both default shells run them"
+
+# The gate sends nothing anywhere: no network, no child processes.
+! grep -Eq "node:(http|https|net|dgram|tls|child_process)|fetch\(" "$here/hooks/gate.mjs"; check "the gate has no network or process calls"
+if command -v node >/dev/null; then
+  node --test "$here/tests/gate.test.mjs" >/dev/null 2>&1; check "the gate's own tests pass (node --test tests/gate.test.mjs)"
+  echo '{"transcript_path":"/nonexistent"}' | CLAUDE_PLUGIN_ROOT="$here" bash -c 'node "${CLAUDE_PLUGIN_ROOT}/hooks/gate.mjs"'; check "the gate command lets a call through when it has nothing to read"
+else
+  echo "skip - Node.js isn't installed here"
+fi
 
 # Plain printable ASCII only, so no shell or Windows code page can garble it.
 [[ -s "$rules" ]] && ! LC_ALL=C grep -q '[^ -~]' "$rules"; check "rules.txt is plain ASCII text"

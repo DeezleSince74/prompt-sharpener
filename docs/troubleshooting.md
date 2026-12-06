@@ -23,6 +23,14 @@ That's expected: Projects doesn't show plugin panes or commands. The rewrite sti
 works. For an on/off switch and counts, see
 [Using it](using-it.md#where-it-runs).
 
+### A tool call says "Prompt Sharpener: not yet"
+
+That's the gate doing its job. Claude started working on your message before showing
+the rewrite, so the gate held that step and asked Claude to write the rewrite first.
+Claude then carries on by itself. It holds at most three rounds per message. If you'd
+rather not see rewrites in this conversation, ask Claude to stop showing them, or run
+`/sharpener-off`; the gate stands down too.
+
 ### I asked for a better prompt, and Claude ran it instead
 
 Say it plainly, like "Improve this prompt, don't run it: …". The words "improve this

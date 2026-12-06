@@ -121,6 +121,10 @@ fix and offer to make it.
   that rewrites are off until `/sharpener-on`). If you find none, say the hook didn't
   run and suggest starting a new session; a version before 2.0.0, or an organization
   that allows only its own hooks, also stops it.
+- **Gate.** In Claude Code, if you can run commands, run `node --version`. With Node.js,
+  the gate keeps the rewrite first by holding a tool call that comes before it (a held
+  call says "Prompt Sharpener: not yet"). Without Node.js the gate doesn't run; the
+  rewrite still works, it just isn't enforced.
 - **Every-message line.** In Cowork or Claude chat, ask the person whether they added
   the line. In Claude Code it isn't needed.
 - **Another rewrite plugin.** Look for a second skill, hook or standing instruction that

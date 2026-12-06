@@ -9,11 +9,21 @@ for a security problem. You can expect a first reply within 7 days.
 
 ## What the plugin can do on your computer
 
-- **One hook, one fixed command.** In Claude Code, each time you send a message, the
+- **Two hooks, two fixed commands.** In Claude Code, each time you send a message, the
   plugin runs `cat "${CLAUDE_PLUGIN_ROOT}/hooks/rules.json"`, which prints a text file that
-  ships with the plugin (the rules from `hooks/rules.txt`, wrapped as hook output). It reads no input, files or environment beyond that file, writes
-  nothing, and makes no network requests. `tests/test-hook.sh` fails if the command
-  changes, or if the file holds anything but plain printable text.
+  ships with the plugin (the rules from `hooks/rules.txt`, wrapped as hook output). It reads
+  no input, files or environment beyond that file, and writes nothing.
+- **The gate.** Before each tool call, the plugin runs
+  `node "${CLAUDE_PLUGIN_ROOT}/hooks/gate.mjs"`. It reads the hook input and the current
+  session's transcript file, both on your computer, to see whether the reply has shown
+  the rewrite yet. If not, it refuses that one round of calls with a note telling Claude
+  to write the rewrite first; at most three rounds per message. It writes one small file
+  per message in the system temp folder (`prompt-sharpener-gate/`) to count those rounds.
+  It has no network or process calls, and any error lets the call through. Without
+  Node.js the gate doesn't run and everything else works as before.
+- Neither hook makes network requests. `tests/test-hook.sh` fails if either command
+  changes, if the gate gains a network or process call, or if the rules file holds
+  anything but plain printable text. `tests/gate.test.mjs` covers the gate.
 - **One Claude Code mod, nothing to install.** `hooks/register.tsx` runs inside Claude Code
   only (not in Cowork or Claude chat), with no access to your shell or to Node. It reads the
   plugin's own `hooks/rules.txt` and the current conversation, so it can show the latest
