@@ -299,3 +299,14 @@ test('gate: the Node.js gate stands down while the mod runs', async ($, on) => {
   const theirs = await $.tool.call({ tool: 'Read', file_path: '/x' } as any)
   expect((theirs as any).isError ?? theirs.deny !== undefined).toBe(true)
 })
+
+test('typing "sharpener off" or "sharpener on" flips the stored switch too', async ($, on) => {
+  const { store } = engine(on)
+  on('ui.toast', () => ({ value: undefined }))
+  await $.prompt.submit({ ...TYPED, text: 'sharpener off' })
+  expect(store.get('isOn')).toBe(false)
+  await $.prompt.submit({ ...TYPED, text: 'Sharpener on.' })
+  expect(store.get('isOn')).toBe(true)
+  await $.prompt.submit({ ...TYPED, text: 'fix the gate for sharpener off in memory' })
+  expect(store.get('isOn')).toBe(true)
+})

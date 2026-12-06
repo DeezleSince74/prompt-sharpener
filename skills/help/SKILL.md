@@ -65,22 +65,24 @@ In a Claude Code Project (web, desktop and mobile), it works with nothing to set
 - **Threads** start from the sharpened prompt, assumptions included, and don't show a
   second rewrite.
 
+- **"sharpener off" and "sharpener on"**, typed as the whole message, turn the rewrite
+  off or on. Claude saves the setting in project memory, so it holds in later
+  conversations too.
+
 The side pane, the row above the message box and the `/sharpener` commands don't appear
-in Projects. For an on/off switch and counts there, paste this into Project settings >
-Memory > Project instructions:
+in Projects. For counts there, paste this into Project settings > Memory > Project
+instructions, then say "sharpener stats":
 
 ```
-Prompt Sharpener in this project:
-1. "Sharpener off" or "sharpener on" from me: right away, before anything else, add the line Prompt Sharpener: off, on a line by itself, to MEMORY.md in project memory (or delete that line), confirm in one line, and don't start a thread. While MEMORY.md has that line, skip the rewrite and the one-line label; keep checking outside facts quietly.
-2. "Sharpener stats" from me: read prompt-sharpener.md in project memory and answer with a short table in the conversation, never as a thread.
-3. After each rewrite or one-line label in the project conversation, update prompt-sharpener.md in project memory: counts only (full rewrites, one-line labels, corrections, replies while off) and the date counting started. Never store prompt text there.
+Prompt Sharpener stats in this project:
+1. "Sharpener stats" from me: read prompt-sharpener.md in project memory and answer with a short table in the conversation, never as a thread.
+2. After each rewrite or one-line label in the project conversation, update prompt-sharpener.md in project memory: counts only (full rewrites, one-line labels, corrections, replies while off) and the date counting started. Never store prompt text there.
 ```
 
-Then say "sharpener off", "sharpener on" or "sharpener stats" in the project
-conversation. These counts live in project memory, which is kept with the project on
-Anthropic's side, unlike the Claude Code counts, which stay on your computer. Claude keeps
-to project memory as an instruction, not a locked setting, so treat the switch as
-reliable but not guaranteed.
+These counts live in project memory, which is kept with the project on
+Anthropic's side, unlike the Claude Code counts, which stay on your computer. Claude saves
+the off switch itself; if a new conversation still shows rewrites, say "sharpener off"
+again.
 
 ## Every message
 

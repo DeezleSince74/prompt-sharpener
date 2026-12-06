@@ -37,6 +37,11 @@
   does the same check as a PreToolUse hook with Node.js, and stands down when the mod is
   running. Its command ends in `; exit 0`, so without Node.js it does nothing and shows no
   error.
+- "sharpener off" and "sharpener on", typed as the whole message, work everywhere with
+  nothing to set up: the rules tell Claude to stop or restart the rewrite and to save the
+  setting in its memory (project memory in Claude Code Projects), and in Claude Code the
+  mod treats them like `/sharpener-off` and `/sharpener-on`. The pasted Projects block is
+  now only for counts.
 - The rewrite now comes first whatever project instructions, `CLAUDE.md` or memory say;
   only asking Claude to stop turns it off. In Projects it goes at the top of the first
   message Claude posts, since its other reply text is hidden there.

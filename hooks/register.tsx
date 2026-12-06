@@ -319,6 +319,10 @@ export const register: Register = (on, options) => {
       skip = 'command'
       gate = { isActive: false, batches: [] }
     } else {
+      // Typed "sharpener off" / "sharpener on" works like the slash commands,
+      // so the same words work here and in Claude Code Projects.
+      const typedSwitch = e.text.match(GATE_SWITCH)
+      if (typedSwitch) await setSwitch($, typedSwitch[1]?.toLowerCase() === 'on')
       skip = (await loadSwitch($)) ? null : 'off'
       asked = e.text
       const change = stopChange(e.text)

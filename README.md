@@ -91,9 +91,9 @@ set up.
 
 **Claude Code Projects** (web, desktop, mobile): every message in the project
 conversation, and threads start from the sharpened prompt without rewriting it again.
-The side pane and `/sharpener` commands don't appear there. For an on/off switch and
-counts, paste the short block from `/prompt-sharpener:help` into your project
-instructions.
+Type "sharpener off" or "sharpener on" to switch it, with nothing to set up. The side
+pane and `/sharpener` commands don't appear there; for counts, paste the short block from
+`/prompt-sharpener:help` into your project instructions.
 
 **Cowork and Claude chat** (web, desktop, mobile): Claude uses it on its own for most
 requests, and keeps using it for the rest of a conversation once it starts. On a message

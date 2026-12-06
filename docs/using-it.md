@@ -20,14 +20,17 @@ the rewrite or label, and the thread starts from the sharpened prompt without re
 it again. The side pane, the row above the message box and the `/sharpener` commands
 don't appear in Projects.
 
-For an on/off switch and counts in a project, paste this into Project settings > Memory >
-Project instructions, then say "sharpener off", "sharpener on" or "sharpener stats":
+"sharpener off" and "sharpener on", typed as the whole message, turn the rewrite off or
+on, with nothing to set up. Claude saves the setting in project memory, so later
+conversations in the project keep it.
+
+For counts in a project, paste this into Project settings > Memory > Project
+instructions, then say "sharpener stats":
 
 ```
-Prompt Sharpener in this project:
-1. "Sharpener off" or "sharpener on" from me: right away, before anything else, add the line Prompt Sharpener: off, on a line by itself, to MEMORY.md in project memory (or delete that line), confirm in one line, and don't start a thread. While MEMORY.md has that line, skip the rewrite and the one-line label; keep checking outside facts quietly.
-2. "Sharpener stats" from me: read prompt-sharpener.md in project memory and answer with a short table in the conversation, never as a thread.
-3. After each rewrite or one-line label in the project conversation, update prompt-sharpener.md in project memory: counts only (full rewrites, one-line labels, corrections, replies while off) and the date counting started. Never store prompt text there.
+Prompt Sharpener stats in this project:
+1. "Sharpener stats" from me: read prompt-sharpener.md in project memory and answer with a short table in the conversation, never as a thread.
+2. After each rewrite or one-line label in the project conversation, update prompt-sharpener.md in project memory: counts only (full rewrites, one-line labels, corrections, replies while off) and the date counting started. Never store prompt text there.
 ```
 
 These counts live in project memory, kept with the project on Anthropic's side, unlike the
