@@ -165,11 +165,6 @@ test('memory off ends when the user types "sharpener on"', () => {
   assert.equal(call([memory('Prompt Sharpener: off'), typed('sharpener on'), typed('plan a launch')]).code, 2)
 })
 
-test('the phrase inside a sentence is not the off line', () => {
-  const instructions = memory('1. "Sharpener off" from me: add the line Prompt Sharpener: off, on a line by itself, to MEMORY.md.')
-  assert.equal(call([instructions, typed('plan a launch')]).code, 2)
-})
-
 test("Claude's own text is never read as the off line", () => {
   assert.equal(call([typed('first'), said('Prompt Sharpener: off'), typed('plan a launch')]).code, 2)
 })
@@ -179,4 +174,15 @@ test('talking about the switch is not using it', () => {
   const long = 'Here is a long note about the plugin. ' .repeat(6) + "Users say don't show a rewrite when they ask."
   assert.equal(call([typed(long), typed('plan a launch')]).code, 2)
   assert.equal(call([typed('Sharpener off.'), typed('plan a launch')]).code, 0)
+})
+
+test('memory off in Claude\'s own wording counts, in a memory file', () => {
+  const line = '- 2026-12-06: Derek said "sharpener off". Don\'t show the Prompt Sharpener rewrite or label in the project chat until he turns it back on.'
+  assert.equal(call([memory('# Notes\n- status note\n' + line), typed('plan a launch')]).code, 0)
+  assert.equal(call([memory(line + '\n- 2026-12-07: Derek said "sharpener on".'), typed('plan a launch')]).code, 2)
+})
+
+test('project instructions that describe the switch do not turn it off', () => {
+  const instructions = { type: 'attachment', attachment: { type: 'instructions', files: [{ path: '/project/instructions', type: 'Project', content: '1. "Sharpener off" or "sharpener on" from me: save it in MEMORY.md.' }] } }
+  assert.equal(call([instructions, typed('plan a launch')]).code, 2)
 })

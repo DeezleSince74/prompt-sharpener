@@ -34,13 +34,34 @@ const OFF_NOTE = 'Prompt Sharpener is turned off'
 const NOT_TYPED = new Set(['peer', 'task_notification', 'system', 'scheduled', 'auto_continuation', 'host_synthetic'])
 const STOP = /\b(stop|quit|no more|don'?t|do not|turn off|switch off|disable|skip)\b[^.!?\n]{0,40}\b(rewrit\w*|sharpen\w*)/i
 const START = /\b(turn on|switch on|start|resume|bring back)\b[^.!?\n]{0,40}\b(rewrit\w*|sharpen\w*)|\b(turn|switch)\b[^.!?\n]{0,40}\b(rewrit\w*|sharpen\w*)[^.!?\n]{0,15}\bon\b/i
-// Project memory (Claude Code Projects) turns it off with this exact line, on a line by itself.
-const MEMORY_OFF_TEXT = 'Prompt Sharpener: off'
+// Project memory (Claude Code Projects) turns it off. In a memory file, a line
+// that says "sharpener off" (in any wording around it) or "Prompt Sharpener: off"
+// means off, and a later line that says "sharpener on" means on. Elsewhere (say,
+// project instructions that describe the switch), only the exact line on its own counts.
 const MEMORY_OFF = /(^|\n)[ \t]*(?:[-*][ \t]*)?Prompt Sharpener: off\.?[ \t]*(?=\n|$)/
 // "sharpener off" / "sharpener on" count only as the whole message; other
 // stop/start wording only in a short message, not inside a long one about it.
 const SWITCH = /^\s*(?:prompt )?sharpener (off|on)[.!]?\s*$/i
 const SWITCH_MAX_CHARS = 200
+const MEMORY_FILE = /(^|[\\/])memory[\\/]|MEMORY\.md$/i
+const MEMORY_LINE_OFF = /\bsharpener off\b|prompt sharpener: off\b/i
+const MEMORY_LINE_ON = /\bsharpener on\b|prompt sharpener: on\b/i
+
+// 'off', 'on', or null when this attachment says nothing about the switch.
+export function memorySwitch(attachment) {
+  let said = null
+  const files = Array.isArray(attachment?.files) ? attachment.files : []
+  for (const f of files) {
+    if (typeof f?.content !== 'string' || !MEMORY_FILE.test(String(f.path ?? ''))) continue
+    for (const line of f.content.split('\n')) {
+      if (MEMORY_LINE_OFF.test(line)) said = 'off'
+      else if (MEMORY_LINE_ON.test(line)) said = 'on'
+    }
+  }
+  if (said === null && strings(attachment).some(t => MEMORY_OFF.test(t))) said = 'off'
+  return said
+}
+
 const NO_REWRITE_ASK = /^\s*(verify|fact[- ]?check|is (this|that|it) (still )?(current|true|right|accurate)|check the docs|(improve|sharpen|rewrite|fix) (this|my|the) prompt)/i
 
 // ---- reading the transcript ----
@@ -136,15 +157,16 @@ export function isOffInConversation(path) {
   let off = false
   eachLine(path, line => {
     const maybeTyped = line.includes('"type":"user"') && /sharpen|rewrit/i.test(line)
-    const maybeMemory = line.includes(MEMORY_OFF_TEXT) && line.includes('"type":"attachment"')
+    const maybeMemory = line.includes('"type":"attachment"') && /sharpener (off|on)\b|Prompt Sharpener: off/i.test(line)
     if (!maybeTyped && !maybeMemory) return
     let entry
     try { entry = JSON.parse(line) } catch { return }
     if (maybeTyped && isTypedPrompt(entry)) {
       const change = stopChange(promptText(entry) ?? '')
       if (change !== null) off = change === 'stop'
-    } else if (entry.type === 'attachment' && strings(entry.attachment).some(t => MEMORY_OFF.test(t))) {
-      off = true
+    } else if (entry.type === 'attachment') {
+      const said = memorySwitch(entry.attachment)
+      if (said !== null) off = said === 'off'
     }
   })
   return off
