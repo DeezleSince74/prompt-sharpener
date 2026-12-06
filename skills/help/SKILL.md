@@ -73,9 +73,8 @@ In a Claude Code Project (web, desktop and mobile), it works with nothing to set
   one-line labels and replies without a rewrite this project has had. The plugin sorts
   each reply itself, and Claude saves one line per conversation (counts and a
   conversation id, never what you typed) in `prompt-sharpener.md` in project memory.
-  Each save replaces that conversation's line, so the totals stay exact. "Replies without
-  a rewrite" covers replies while the sharpener is off and replies to things like
-  "thanks"; the switch and stats messages aren't counted. The first time, Claude asks your time zone, so the "Counted
+  Each save replaces that conversation's line, so the totals stay exact. "Replies without a rewrite"
+  counts replies while the sharpener is off; the switch and stats messages aren't counted. The first time, Claude asks your time zone, so the "Counted
   since" date matches your calendar.
 
 The side pane, the row above the message box and the `/sharpener` commands don't appear

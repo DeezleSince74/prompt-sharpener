@@ -48,7 +48,7 @@ export const STATS_ANSWER =
   'show it as a date in the user\'s time zone from the "Time zone:" line in project memory; if there is none, show it with "UTC" after it and, ' +
   'after the table, ask once which time zone to use and save the answer in project memory as "Time zone: <name>", for example America/New_York. ' +
   'Then a table with three rows: Full rewrites, One-line labels, Replies without a rewrite. Under it, one line: the plugin counts these itself, ' +
-  'and "replies without a rewrite" covers replies while the sharpener is off and replies to messages that are not requests. ' +
+  'and "replies without a rewrite" counts replies while the sharpener is off. ' +
   `If ${FILE} is missing or has none of these lines, say there are no counts yet.`
 
 export function saveRequest(line, since) {

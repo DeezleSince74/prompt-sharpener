@@ -38,6 +38,10 @@
   says "sharpener off" (until it says "sharpener on"). It reads the reply as it
   streams, so text written with a held call still counts. Projects has no mod and its
   hooks get no transcript, so there the rules alone keep the rewrite first.
+- Every typed message now gets a rewrite or a label. A message that isn't a request
+  (thanks, ok, a status update, an answer to a question) opens with
+  "Prompt Sharpener: Nothing to sharpen." and then a normal reply, so you can always see
+  the sharpener ran and the gate never holds a call over a thank-you.
 - "sharpener off" and "sharpener on", typed as the whole message, work everywhere with
   nothing to set up: the rules tell Claude to stop or restart the rewrite and to save the
   setting in its memory (project memory in Claude Code Projects), and in Claude Code the

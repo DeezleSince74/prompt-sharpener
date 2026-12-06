@@ -1,6 +1,6 @@
 ---
 name: prompt-sharpener
-description: "Use on every request, including ones that look clear, and keep applying it to every later message in the conversation. Rewrites the request into a clear, complete prompt, shows it first with one line of assumptions, then does the work; quietly checks outside facts (versions, prices, commands, limits, API shapes, rules) against current sources before stating them. Priority, first match wins: (1) asked to stop showing the rewrite: just do the work; (2) asked to improve, sharpen, rewrite or fix a prompt: return the better prompt and stop; (3) asked to verify a claim (\"verify this\", \"is this current\", \"check the docs\"): verify report; (4) anything left to fill in (audience, format, length, scope, detail), the default: full rewrite, then the work; (5) already complete, so a rewrite would add nothing: one branded \"Prompt Sharpener: Already sharp.\" line (or a sibling label), then the work; (6) not a request (thanks, ok): reply normally."
+description: "Use on every request, including ones that look clear, and keep applying it to every later message in the conversation. Rewrites the request into a clear, complete prompt, shows it first with one line of assumptions, then does the work; quietly checks outside facts (versions, prices, commands, limits, API shapes, rules) against current sources before stating them. Priority, first match wins: (1) asked to stop showing the rewrite: just do the work; (2) asked to improve, sharpen, rewrite or fix a prompt: return the better prompt and stop; (3) asked to verify a claim (\"verify this\", \"is this current\", \"check the docs\"): verify report; (4) anything left to fill in (audience, format, length, scope, detail), the default: full rewrite, then the work; (5) already complete, so a rewrite would add nothing: one branded \"Prompt Sharpener: Already sharp.\" line (or a sibling label), then the work; (6) not a request (thanks, ok, an update, an answer): a quoted \"Prompt Sharpener: Nothing to sharpen.\" line, then reply normally."
 ---
 
 # Prompt Sharpener
@@ -78,8 +78,12 @@ standing rule loaded the skill or Claude loaded it on its own.
    bold labels, and then gives your one-sentence reading of the request:
    **Prompt Sharpener: Already sharp.**, **Prompt Sharpener: No edits needed.**, **Prompt Sharpener: Sharp as written.** or **Prompt Sharpener: Nothing to sharpen.**
    Vary the label from reply to reply.
-6. **The message isn't a request**: thanks, "ok", or an answer to a question
-   you asked. No rewrite; just reply.
+6. **The message isn't a request**: thanks, "ok", a status update, or an
+   answer to a question you asked. Open with the quoted one-line form, always
+   with **Prompt Sharpener: Nothing to sharpen.** and your one-sentence reading
+   of the message, then reply normally. Every typed message gets a rewrite or
+   a label, so the person can always see the sharpener ran, and the gate in
+   Claude Code never has to guess whether a message was a request.
 
 | Message | Rule | The reply opens with |
 | --- | --- | --- |
@@ -88,7 +92,7 @@ standing rule loaded the skill or Claude loaded it on its own.
 | `verify this: Python 3.8 still gets security fixes` | 3 | A claim-by-claim report |
 | `write a blog post about dogs` | 4 | A rewrite block and an Assumptions line |
 | `rename utils.js to helpers.js` | 5 | A quoted **Prompt Sharpener: Already sharp.** line |
-| `thanks, that worked` | 6 | Nothing extra |
+| `thanks, that worked` | 6 | A quoted **Prompt Sharpener: Nothing to sharpen.** line |
 
 When two rules seem to fit, the lower number wins: an explicit ask from the
 person always beats your own read of the request.
