@@ -19,7 +19,7 @@ d=json.load(open(sys.argv[1]))["hooks"]
 for ev,groups in sorted(d.items()):
   for g in groups:
     for h in g["hooks"]: print(ev+"\t"+g.get("matcher","")+"\t"+h["type"]+"\t"+h["command"])' "$hooks_json")"
-expected="$(printf '%s\t%s\t%s\t%s\n' PreToolUse '*' command 'node "${CLAUDE_PLUGIN_ROOT}/hooks/gate.mjs"' UserPromptSubmit '' command 'cat "${CLAUDE_PLUGIN_ROOT}/hooks/rules.json"')"
+expected="$(printf '%s\t%s\t%s\t%s\n' PreToolUse '*' command 'node "${CLAUDE_PLUGIN_ROOT}/hooks/gate.mjs"; exit 0' UserPromptSubmit '' command 'cat "${CLAUDE_PLUGIN_ROOT}/hooks/rules.json"')"
 [[ "$cmds" == "$expected" ]]; check "hooks.json runs exactly two commands: cat the rules (UserPromptSubmit) and the gate (PreToolUse, every tool)"
 ! grep -q '"shell"\|"args"' "$hooks_json"; check "no shell or args override, so both default shells run them"
 
@@ -27,10 +27,17 @@ expected="$(printf '%s\t%s\t%s\t%s\n' PreToolUse '*' command 'node "${CLAUDE_PLU
 ! grep -Eq "node:(http|https|net|dgram|tls|child_process)|fetch\(" "$here/hooks/gate.mjs"; check "the gate has no network or process calls"
 if command -v node >/dev/null; then
   node --test "$here/tests/gate.test.mjs" >/dev/null 2>&1; check "the gate's own tests pass (node --test tests/gate.test.mjs)"
-  echo '{"transcript_path":"/nonexistent"}' | CLAUDE_PLUGIN_ROOT="$here" bash -c 'node "${CLAUDE_PLUGIN_ROOT}/hooks/gate.mjs"'; check "the gate command lets a call through when it has nothing to read"
+  echo '{"transcript_path":"/nonexistent"}' | CLAUDE_PLUGIN_ROOT="$here" bash -c 'node "${CLAUDE_PLUGIN_ROOT}/hooks/gate.mjs"; exit 0'; check "the gate command lets a call through when it has nothing to read"
+  t="$(mktemp)"; printf '%s\n' '{"type":"user","uuid":"u1","turnOrigin":"human","message":{"role":"user","content":"plan a launch"}}' >"$t"
+  out="$(printf '{"session_id":"hook-test-%s","prompt_id":"p-%s","transcript_path":"%s","tool_name":"Bash","tool_input":{}}' "$$" "$RANDOM" "$t" | CLAUDE_PLUGIN_ROOT="$here" bash -c 'node "${CLAUDE_PLUGIN_ROOT}/hooks/gate.mjs"; exit 0')"
+  [[ $? -eq 0 && "$out" == *'"permissionDecision":"deny"'* ]]; check "the gate command holds a call with no rewrite yet (deny JSON, exit 0)"
+  rm -f "$t"
 else
   echo "skip - Node.js isn't installed here"
 fi
+# With no Node.js, the command must still exit 0, so Claude Code shows no hook error.
+echo '{}' | CLAUDE_PLUGIN_ROOT="$here" PATH=/nonexistent /bin/bash -c 'node "${CLAUDE_PLUGIN_ROOT}/hooks/gate.mjs"; exit 0' 2>/dev/null; check "without Node.js the gate command exits 0 (no hook error shown)"
+
 
 # The mod (register.tsx) does the same check inside Claude Code without Node.js.
 # Both copies of the gate's wording and patterns must match.

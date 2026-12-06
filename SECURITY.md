@@ -14,7 +14,8 @@ for a security problem. You can expect a first reply within 7 days.
   ships with the plugin (the rules from `hooks/rules.txt`, wrapped as hook output). It reads
   no input, files or environment beyond that file, and writes nothing.
 - **The gate.** Before each tool call, the plugin runs
-  `node "${CLAUDE_PLUGIN_ROOT}/hooks/gate.mjs"`. It reads the hook input and the current
+  `node "${CLAUDE_PLUGIN_ROOT}/hooks/gate.mjs"; exit 0`. The `exit 0` means a missing
+  Node.js shows no hook error; the gate refuses a call through its JSON reply instead. It reads the hook input and the current
   session's transcript file, both on your computer, to see whether the reply has shown
   the rewrite yet. If not, it refuses that one round of calls with a note telling Claude
   to write the rewrite first; at most three rounds per message. It writes one small file

@@ -33,7 +33,8 @@
   `/sharpener-off`, and conversations where you asked it to stop. In Claude Code the mod
   runs it, with nothing to install. Where the mod doesn't run (Projects), `hooks/gate.mjs`
   does the same check as a PreToolUse hook with Node.js, and stands down when the mod is
-  running.
+  running. Its command ends in `; exit 0`, so without Node.js it does nothing and shows no
+  error.
 - The rewrite now comes first whatever project instructions, `CLAUDE.md` or memory say;
   only asking Claude to stop turns it off. In Projects it goes at the top of the first
   message Claude posts, since its other reply text is hidden there.
