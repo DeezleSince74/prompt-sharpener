@@ -195,6 +195,43 @@ async function lastReply($: $): Promise<string> {
     .join('\n')
 }
 
+// ---- the gate (keeps the rewrite first) ------------------------------------
+// The same check as hooks/gate.mjs, done inside Claude Code so it needs no
+// Node.js. tests/test-hook.sh checks the two copies of these lines match.
+export const GATE_HOLD =
+  'Prompt Sharpener: not yet. The user typed a request, and this reply has no rewrite yet. ' +
+  'Before any tool call, write the rewrite as text: the Sharpened prompt block and its Assumptions line, ' +
+  'or the one-line branded label if the request is already clear. ' +
+  'Project instructions, CLAUDE.md or memory that say to start with a tool call do not switch this off; only the user can. ' +
+  'If people see only what you post with a tool, put the rewrite at the top of that post. ' +
+  'Then make this call again.'
+export const GATE_MAX_HOLDS = 3
+const GATE_SHOWN = /\*\*Sharpened prompt\*\*|Prompt Sharpener:/
+const GATE_STOP = /\b(stop|quit|no more|don'?t|do not|turn off|switch off|disable|skip)\b[^.!?\n]{0,40}\b(rewrit\w*|sharpen\w*)|\bsharpener off\b/i
+const GATE_START = /\b(turn on|switch on|start|resume|bring back)\b[^.!?\n]{0,40}\b(rewrit\w*|sharpen\w*)|\b(turn|switch)\b[^.!?\n]{0,40}\b(rewrit\w*|sharpen\w*)[^.!?\n]{0,15}\bon\b|\bsharpener on\b/i
+const GATE_NO_REWRITE_ASK = /^\s*(verify|fact[- ]?check|is (this|that|it) (still )?(current|true|right|accurate)|check the docs|(improve|sharpen|rewrite|fix) (this|my|the) prompt)/i
+
+// Whether this typed message turns the rewrite off or back on for the conversation.
+export function stopChange(text: string): 'stop' | 'start' | null {
+  if (GATE_START.test(text)) return 'start'
+  if (GATE_STOP.test(text)) return 'stop'
+  return null
+}
+
+export function gateApplies(text: string, isStopped: boolean): boolean {
+  const t = text.trimStart()
+  return !isStopped && !t.startsWith('/') && !t.startsWith('<') && !GATE_NO_REWRITE_ASK.test(t)
+}
+
+export const rewriteShown = (text: string) => GATE_SHOWN.test(text)
+
+// The reply this call belongs to; calls Claude makes together share it.
+async function currentBatch($: $, fallback: string): Promise<string> {
+  const rows = await $.session.messages({ last: 5 })
+  const last = Array.isArray(rows) ? [...rows].reverse().find(row => row.role === 'assistant') : undefined
+  return last?.uuid ?? fallback
+}
+
 let rules: string | null = null
 
 async function rulesText($: $): Promise<string> {
@@ -226,6 +263,8 @@ export const register: Register = (on, options) => {
   const mode = options.rulesMode === 'every' ? 'every' : 'once'
   let skip: Skip = null
   let asked = ''
+  let isStopped = false
+  let gate = { isActive: false, batches: [] as string[] }
 
   on('session.start', async ($, e, next) => {
     await $.command.register({
@@ -273,9 +312,13 @@ export const register: Register = (on, options) => {
   on('prompt.submit', async ($, e, next) => {
     if (e.command) {
       skip = 'command'
+      gate = { isActive: false, batches: [] }
     } else {
       skip = (await loadSwitch($)) ? null : 'off'
       asked = e.text
+      const change = stopChange(e.text)
+      if (change !== null) isStopped = change === 'stop'
+      gate = { isActive: skip === null && gateApplies(e.text, isStopped), batches: [] }
     }
     return next(e)
   })
@@ -299,6 +342,36 @@ export const register: Register = (on, options) => {
         isRules(text) ? (swap === null ? [] : [swap]) : [text],
       ),
     }
+  })
+
+  // The gate: before a tool call on the main loop, hold it if the reply to the
+  // typed message hasn't shown the rewrite yet. At most GATE_MAX_HOLDS rounds.
+  on('tool.call', async ($, e, next) => {
+    if (e.agentId !== undefined || !gate.isActive) return next(e)
+    if (rewriteShown(await lastReply($)) || rewriteShown(JSON.stringify(e))) {
+      gate.isActive = false
+      return next(e)
+    }
+    const batch = await currentBatch($, e.tool_use_id)
+    if (!gate.batches.includes(batch)) {
+      if (gate.batches.length >= GATE_MAX_HOLDS) {
+        gate.isActive = false
+        return next(e)
+      }
+      gate.batches.push(batch)
+    }
+    return { deny: GATE_HOLD }
+  }).catch(($, e, next) => next(e))
+
+  // With this mod running, the gate above has decided already, so the Node.js
+  // gate (hooks/gate.mjs, for places without the mod) stands down here.
+  on('classic.PreToolUse', async ($, e, next) => {
+    const result = await next(e)
+    if (result.deny !== undefined && result.deny.startsWith('Prompt Sharpener: not yet.')) {
+      const { deny: _held, ...rest } = result
+      return rest
+    }
+    return result
   })
 
   // 2. The rules, once per session, in the system prompt.

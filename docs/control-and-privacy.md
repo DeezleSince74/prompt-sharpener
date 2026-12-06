@@ -22,7 +22,8 @@ plugin's own `hooks/rules.json`. It reads nothing else and writes nothing.
 The gate runs right before Claude uses a tool. It reads the current conversation's
 transcript file on your computer to check that the reply showed the rewrite first, and
 keeps a tiny counter per message in your temp folder so it never holds more than three
-rounds. It needs Node.js; without it, the gate just doesn't run. Neither hook goes online.
+rounds. In Claude Code the mod does this check itself, so nothing needs installing. In
+Claude Code Projects, a small Node.js script does it. Neither one goes online.
 
 The mod (Claude Code only) reads the current conversation to show the latest rewrite in
 its pane. It keeps two things on your computer, in Claude Code's plugin storage: whether

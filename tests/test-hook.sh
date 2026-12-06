@@ -32,6 +32,22 @@ else
   echo "skip - Node.js isn't installed here"
 fi
 
+# The mod (register.tsx) does the same check inside Claude Code without Node.js.
+# Both copies of the gate's wording and patterns must match.
+python3 -I - "$here/hooks/gate.mjs" "$here/hooks/register.tsx" <<'PY'; check "the mod's gate and gate.mjs use the same message and patterns"
+import re, sys
+def grab(path, names):
+    src = open(path).read()
+    out = []
+    for n in names:
+        m = re.search(r"const " + n + r" =\s*\n?((?:\s*'[^']*'\s*\+?\s*\n?)+|/.*/i?|\d+)\n", src)
+        out.append(re.sub(r"'\s*\+\s*'", "", " ".join(m.group(1).split())) if m else None)
+    return out
+a = grab(sys.argv[1], ["HOLD_MESSAGE", "SHOWN", "STOP", "START", "NO_REWRITE_ASK", "MAX_HOLDS"])
+b = grab(sys.argv[2], ["GATE_HOLD", "GATE_SHOWN", "GATE_STOP", "GATE_START", "GATE_NO_REWRITE_ASK", "GATE_MAX_HOLDS"])
+sys.exit(0 if None not in a and a == b else 1)
+PY
+
 # Plain printable ASCII only, so no shell or Windows code page can garble it.
 [[ -s "$rules" ]] && ! LC_ALL=C grep -q '[^ -~]' "$rules"; check "rules.txt is plain ASCII text"
 

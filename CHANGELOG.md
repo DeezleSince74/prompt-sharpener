@@ -24,14 +24,16 @@
   with the rewrite or label, and a task another agent hands over is done as given, with
   no second rewrite. The help and docs add a short project-instructions block for
   "sharpener off", "sharpener on" and "sharpener stats" (counts kept in project memory).
-- New gate (`hooks/gate.mjs`, a PreToolUse hook run with Node.js): if Claude is about to
+- New gate: if Claude is about to
   use a tool on a typed message before showing the rewrite or label, the gate holds that
   round of calls and tells Claude to write it first. At most three rounds per message.
   It reads only the current conversation's transcript on your computer, keeps a tiny
   per-message counter in the temp folder, and sends nothing anywhere. It skips slash
   commands, tasks from other agents, subagents, fact checks, prompt-improvement requests,
-  `/sharpener-off`, and conversations where you asked it to stop. Without Node.js it
-  doesn't run.
+  `/sharpener-off`, and conversations where you asked it to stop. In Claude Code the mod
+  runs it, with nothing to install. Where the mod doesn't run (Projects), `hooks/gate.mjs`
+  does the same check as a PreToolUse hook with Node.js, and stands down when the mod is
+  running.
 - The rewrite now comes first whatever project instructions, `CLAUDE.md` or memory say;
   only asking Claude to stop turns it off. In Projects it goes at the top of the first
   message Claude posts, since its other reply text is hidden there.

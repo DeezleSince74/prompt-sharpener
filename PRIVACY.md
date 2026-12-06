@@ -4,8 +4,9 @@ Prompt Sharpener does not collect or send any personal data.
 
 - The plugin is a skill that tells Claude how to rewrite prompts and check facts, plus
   two small hooks in Claude Code. The first prints a text file that ships with the plugin
-  each time you send a message. The second, the gate, runs before Claude's tool calls: it
-  reads the current conversation's transcript file on your computer to see whether the
+  each time you send a message. The second, the gate, runs before Claude's tool calls (in
+  Claude Code the mod does this check; elsewhere a small Node.js script does): it
+  reads the current conversation on your computer to see whether the
   reply has shown the rewrite yet, and keeps a tiny per-message counter in your system's
   temp folder. Neither hook sends anything anywhere, and the plugin makes no network
   requests.

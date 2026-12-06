@@ -6,7 +6,7 @@
 | --- | --- |
 | Claude Code | In the terminal, the desktop app's Code tab, or an editor extension. |
 | Your computer | macOS, Linux or Windows. |
-| Node.js | Optional. The gate that keeps the rewrite first uses it. Without Node.js, everything else works. |
+| Node.js | Not needed in Claude Code. Only Claude Code Projects uses it, for the gate that keeps the rewrite first. |
 | Search tools | Optional. Fact-checking uses whatever web search or fetch tools your session already has. |
 | An account | None. The plugin has no server and needs no sign-in. |
 

@@ -19,15 +19,18 @@ for a security problem. You can expect a first reply within 7 days.
   the rewrite yet. If not, it refuses that one round of calls with a note telling Claude
   to write the rewrite first; at most three rounds per message. It writes one small file
   per message in the system temp folder (`prompt-sharpener-gate/`) to count those rounds.
-  It has no network or process calls, and any error lets the call through. Without
-  Node.js the gate doesn't run and everything else works as before.
+  It has no network or process calls, and any error lets the call through. In Claude
+  Code the mod does this same check itself (see below) and the Node.js gate stands down,
+  so Claude Code users need no Node.js. Without Node.js elsewhere, this copy doesn't run.
 - Neither hook makes network requests. `tests/test-hook.sh` fails if either command
   changes, if the gate gains a network or process call, or if the rules file holds
   anything but plain printable text. `tests/gate.test.mjs` covers the gate.
 - **One Claude Code mod, nothing to install.** `hooks/register.tsx` runs inside Claude Code
   only (not in Cowork or Claude chat), with no access to your shell or to Node. It reads the
   plugin's own `hooks/rules.txt` and the current conversation, so it can show the latest
-  rewrite in its pane. It keeps an on/off switch and a few counts in Claude Code's plugin
+  rewrite in its pane and to run the gate: before a tool call, it checks whether the reply
+  has shown the rewrite and, if not, refuses that round of calls (at most three per
+  message). It keeps an on/off switch and a few counts in Claude Code's plugin
   storage on your computer. It makes no network requests and writes no files.
   `tests/mod.test.tsx` covers it. `scripts/build-rules.mjs` is a tool for editing the
   rules; the plugin never runs it.

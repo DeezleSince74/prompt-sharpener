@@ -2,7 +2,7 @@
 // Run: claude plugin test .
 import { expect, test } from 'claude-code/testing'
 
-import { parseRewrite, shortDate, statusFor } from '../hooks/register'
+import { GATE_HOLD, gateApplies, parseRewrite, rewriteShown, shortDate, statusFor, stopChange } from '../hooks/register'
 
 const RULES =
   "Prompt Sharpener plugin, added on the user's behalf to every message:\n1. Pick what this message needs."
@@ -217,4 +217,83 @@ test('the row speaks in the Prompt Sharpener voice and rotates', async () => {
   expect(statusFor({ state: 'line' })).toBe('✦ Sharpener: Already sharp.' + HINT)
   expect(statusFor({ state: 'none' })).toBe('✦ Sharpener sat this one out' + HINT)
   expect(statusFor({ state: 'off' })).toBe('✦ Sharpener is resting' + HINT)
+})
+
+// ---- the gate ----
+
+test('gate: which typed messages it checks', async () => {
+  expect(gateApplies('plan a launch', false)).toBe(true)
+  expect(gateApplies('plan a launch', true)).toBe(false)
+  expect(gateApplies('/compact', false)).toBe(false)
+  expect(gateApplies('verify this: Node 22 is LTS', false)).toBe(false)
+  expect(gateApplies('improve this prompt: write a poem', false)).toBe(false)
+  expect(stopChange('stop showing the rewrite please')).toBe('stop')
+  expect(stopChange('sharpener off')).toBe('stop')
+  expect(stopChange('turn the sharpener back on')).toBe('start')
+  expect(stopChange('plan a launch')).toBeNull()
+  expect(rewriteShown('**Sharpened prompt**\n```text')).toBe(true)
+  expect(rewriteShown('> **Prompt Sharpener: Already sharp.** ok')).toBe(true)
+  expect(rewriteShown('Sure, starting now.')).toBe(false)
+})
+
+// The conversation so far, as $.session.messages gives it, and a Bash tool that answers.
+function gateEngine(on: any, reply: { text: string }) {
+  engine(on)
+  let n = 0
+  on('session.messages', () => ({
+    value: [
+      { role: 'user', text: 'plan a launch', toolUses: [] },
+      { role: 'assistant', text: reply.text, toolUses: [], uuid: `m${n}` },
+    ],
+  }))
+  on('tool.call', () => ({ result: 'ok', text: 'ok' }))
+  return { nextBatch: () => { n += 1 } }
+}
+
+test('gate: holds a tool call until the rewrite shows, then lets it through', async ($, on) => {
+  const reply = { text: '' }
+  gateEngine(on, reply)
+  await $.prompt.submit({ ...TYPED, text: 'plan a launch' })
+  const held = await $.tool.call({ tool: 'Bash', command: 'ls' } as any)
+  expect(held.deny).toBe(GATE_HOLD)
+  reply.text = '**Sharpened prompt**\n```text\nPlan a launch.\n```'
+  const ran = await $.tool.call({ tool: 'Bash', command: 'ls' } as any)
+  expect(ran.deny).toBeUndefined()
+})
+
+test('gate: at most three rounds per message, so it never loops', async ($, on) => {
+  const reply = { text: 'Starting.' }
+  const { nextBatch } = gateEngine(on, reply)
+  await $.prompt.submit({ ...TYPED, text: 'plan a launch' })
+  const denied: boolean[] = []
+  for (let round = 0; round < 4; round += 1) {
+    for (let call = 0; call < 2; call += 1) {
+      const r = await $.tool.call({ tool: 'Bash', command: 'ls' } as any)
+      denied.push(r.deny !== undefined)
+    }
+    nextBatch()
+  }
+  expect(denied).toEqual([true, true, true, true, true, true, false, false])
+})
+
+test('gate: stands down for slash commands, off, and a stop request', async ($, on) => {
+  gateEngine(on, { text: '' })
+  await $.prompt.submit({ ...TYPED, text: "please don't show the rewrite anymore" })
+  expect((await $.tool.call({ tool: 'Bash', command: 'ls' } as any)).deny).toBeUndefined()
+  await $.prompt.submit({ ...TYPED, text: 'plan a launch' })
+  expect((await $.tool.call({ tool: 'Bash', command: 'ls' } as any)).deny).toBeUndefined()
+})
+
+test('gate: the Node.js gate stands down while the mod runs', async ($, on) => {
+  engine(on)
+  on('session.messages', () => ({ value: [{ role: 'assistant', text: '**Sharpened prompt** ok', toolUses: [] }] }))
+  on('classic.PreToolUse', (_: unknown, e: any) =>
+    e.tool === 'Bash' ? { deny: 'Prompt Sharpener: not yet. The user typed a request...' } : { deny: 'another plugin says no' })
+  on('tool.call', () => ({ result: 'ok', text: 'ok' }))
+  await $.prompt.submit({ ...TYPED, text: 'plan a launch' })
+  const ours = await $.tool.call({ tool: 'Bash', command: 'ls' } as any)
+  expect(ours.deny).toBeUndefined()
+  expect((ours as any).isError).toBeUndefined()
+  const theirs = await $.tool.call({ tool: 'Read', file_path: '/x' } as any)
+  expect((theirs as any).isError ?? theirs.deny !== undefined).toBe(true)
 })
