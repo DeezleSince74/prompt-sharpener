@@ -2,7 +2,7 @@
 // Run: node --test tests/
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { test } from 'node:test'
@@ -185,4 +185,18 @@ test('memory off in Claude\'s own wording counts, in a memory file', () => {
 test('project instructions that describe the switch do not turn it off', () => {
   const instructions = { type: 'attachment', attachment: { type: 'instructions', files: [{ path: '/project/instructions', type: 'Project', content: '1. "Sharpener off" or "sharpener on" from me: save it in MEMORY.md.' }] } }
   assert.equal(call([instructions, typed('plan a launch')]).code, 2)
+})
+
+test('stands down when the mod has marked this session', () => {
+  const data = mkdtempSync(join(tmpdir(), 'ps-data-'))
+  mkdirSync(join(data, 'mod-gate'), { recursive: true })
+  writeFileSync(join(data, 'mod-gate', 'sess-mod'), '')
+  const path = join(dir, `mod${++n}.jsonl`)
+  writeFileSync(path, JSON.stringify(typed('plan a launch')) + '\n')
+  const input = { session_id: 'sess-mod', prompt_id: 'p', transcript_path: path, tool_name: 'Bash', tool_input: {} }
+  const env = { ...process.env, CLAUDE_PLUGIN_DATA: data }
+  const marked = spawnSync(process.execPath, [gate], { input: JSON.stringify(input), encoding: 'utf8', env })
+  assert.equal(marked.stdout, '')
+  const other = spawnSync(process.execPath, [gate], { input: JSON.stringify({ ...input, session_id: 'sess-other' }), encoding: 'utf8', env })
+  assert.match(other.stdout, /"deny"/)
 })

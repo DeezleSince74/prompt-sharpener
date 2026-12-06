@@ -237,6 +237,32 @@ async function currentBatch($: $, fallback: string): Promise<string> {
   return last?.uuid ?? fallback
 }
 
+// Tells the Node.js gate (hooks/gate.mjs) that this mod runs in this session
+// and keeps the rewrite first itself, so the Node.js copy stands down. One
+// empty file per session, named by its id, in the plugin's data folder on this
+// device; files older than a week are cleared.
+export const MOD_GATE_DIR = 'mod-gate'
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000
+
+async function markModGate($: $): Promise<void> {
+  try {
+    const env = await $.process.hookEnv()
+    const data = env.CLAUDE_PLUGIN_DATA
+    const id = env.CLAUDE_CODE_SESSION_ID
+    if (!data || !id) return
+    const dir = `${data}/${MOD_GATE_DIR}`
+    await $.fs.write(`${dir}/${id}`, '')
+    const now = Date.now()
+    for (const entry of await $.fs.list(dir)) {
+      if (entry.kind === 'file' && entry.mtimeMs > 0 && now - entry.mtimeMs > WEEK_MS) {
+        await $.fs.remove(`${dir}/${entry.name}`).catch(() => undefined)
+      }
+    }
+  } catch {
+    // Without the marker the Node.js gate runs too; the rewrite still comes first.
+  }
+}
+
 let rules: string | null = null
 
 async function rulesText($: $): Promise<string> {
@@ -270,6 +296,11 @@ export const register: Register = (on, options) => {
   let asked = ''
   let isStopped = false
   let gate = { isActive: false, batches: [] as string[] }
+  // What Claude has written since the typed message, as it streamed, and the
+  // model response it is in. Text that goes with a call the gate holds is never
+  // saved to the transcript, so the gate can only see it here.
+  let streamed = ''
+  let step = ''
 
   on('session.start', async ($, e, next) => {
     await $.command.register({
@@ -287,6 +318,7 @@ export const register: Register = (on, options) => {
     // Earlier builds wrote to the status line under the message box; clear any
     // text they left, since the row above the message box replaces it.
     $.ui.status(undefined)
+    await markModGate($)
     const value = await loadSwitch($)
     await loadCounts($)
     if (!value) await say($, statusFor({ state: 'off' }))
@@ -328,6 +360,7 @@ export const register: Register = (on, options) => {
       const change = stopChange(e.text)
       if (change !== null) isStopped = change === 'stop'
       gate = { isActive: skip === null && gateApplies(e.text, isStopped), batches: [] }
+      streamed = ''
     }
     return next(e)
   })
@@ -353,15 +386,27 @@ export const register: Register = (on, options) => {
     }
   })
 
+  // Keep the text of each main-loop response as it streams, for the gate.
+  on('turn.step', async function* ($, e, next) {
+    const stream = next(e)
+    if (e.agentId !== undefined) return yield* stream
+    step = `${e.turnId}:${e.index}`
+    for await (const chunk of stream) {
+      if (chunk.kind === 'text') streamed += chunk.text
+      yield chunk
+    }
+    return await stream.result
+  })
+
   // The gate: before a tool call on the main loop, hold it if the reply to the
   // typed message hasn't shown the rewrite yet. At most GATE_MAX_HOLDS rounds.
   on('tool.call', async ($, e, next) => {
     if (e.agentId !== undefined || !gate.isActive) return next(e)
-    if (rewriteShown(await lastReply($)) || rewriteShown(JSON.stringify(e))) {
+    if (rewriteShown(streamed) || rewriteShown(await lastReply($)) || rewriteShown(JSON.stringify(e))) {
       gate.isActive = false
       return next(e)
     }
-    const batch = await currentBatch($, e.tool_use_id)
+    const batch = step || (await currentBatch($, e.tool_use_id))
     if (!gate.batches.includes(batch)) {
       if (gate.batches.length >= GATE_MAX_HOLDS) {
         gate.isActive = false
@@ -372,8 +417,9 @@ export const register: Register = (on, options) => {
     return { deny: GATE_HOLD }
   }).catch(($, e, next) => next(e))
 
-  // With this mod running, the gate above has decided already, so the Node.js
-  // gate (hooks/gate.mjs, for places without the mod) stands down here.
+  // With this mod running the gate above has decided already. The Node.js gate
+  // stands down on its own (markModGate); this drops its hold too, where the
+  // engine runs the plugin's command hooks beneath this one.
   on('classic.PreToolUse', async ($, e, next) => {
     const result = await next(e)
     if (result.deny !== undefined && result.deny.startsWith('Prompt Sharpener: not yet.')) {

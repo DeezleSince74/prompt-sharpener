@@ -21,8 +21,9 @@ for a security problem. You can expect a first reply within 7 days.
   to write the rewrite first; at most three rounds per message. It writes one small file
   per message in the system temp folder (`prompt-sharpener-gate/`) to count those rounds.
   It has no network or process calls, and any error lets the call through. In Claude
-  Code the mod does this same check itself (see below) and the Node.js gate stands down,
-  so Claude Code users need no Node.js. Without Node.js elsewhere, this copy doesn't run.
+  Code the mod does this same check itself (see below). It leaves one empty file named by
+  the session's id in the plugin's data folder (`mod-gate/`, cleared after a week), and
+  the Node.js gate stands down when it finds that file, so Claude Code users need no Node.js. Without Node.js elsewhere, this copy doesn't run.
 - Neither hook makes network requests. `tests/test-hook.sh` fails if either command
   changes, if the gate gains a network or process call, or if the rules file holds
   anything but plain printable text. `tests/gate.test.mjs` covers the gate.

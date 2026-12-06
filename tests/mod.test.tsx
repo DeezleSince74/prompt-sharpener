@@ -310,3 +310,41 @@ test('typing "sharpener off" or "sharpener on" flips the stored switch too', asy
   await $.prompt.submit({ ...TYPED, text: 'fix the gate for sharpener off in memory' })
   expect(store.get('isOn')).toBe(true)
 })
+
+// Model responses streaming through the mod, as the engine sends them.
+function stepEngine(on: any) {
+  const next = { text: '' }
+  on('turn.step', async function* (_: unknown, e: any) {
+    if (next.text) yield { kind: 'text', index: 0, text: next.text }
+    return { turnId: e.turnId, index: e.index, answer: next.text, toolUses: [] }
+  })
+  return async ($: any, turnId: string, index: number, text: string) => {
+    next.text = text
+    for await (const _chunk of $.turn.step({ turnId, index, model: 'claude-opus-5-5' })) { /* drain */ }
+  }
+}
+
+test('gate: sees text that streamed with a held call, though the transcript never saved it', async ($, on) => {
+  gateEngine(on, { text: '' })
+  const streamStep = stepEngine(on)
+  await $.prompt.submit({ ...TYPED, text: 'plan a launch' })
+  await streamStep($, 't1', 0, '')
+  expect((await $.tool.call({ tool: 'Bash', command: 'ls' } as any)).deny).toBe(GATE_HOLD)
+  await streamStep($, 't1', 1, '> **Prompt Sharpener: Already sharp.** Planning a launch.')
+  expect((await $.tool.call({ tool: 'Bash', command: 'ls' } as any)).deny).toBeUndefined()
+})
+
+test('gate: marks the session so the Node.js gate stands down', async ($, on) => {
+  engine(on)
+  const written: string[] = []
+  on('process.hookEnv', () => ({ value: { CLAUDE_PLUGIN_DATA: '/data/ps', CLAUDE_CODE_SESSION_ID: 'sess-1' } }))
+  on('fs.write', (_: unknown, e: any) => { written.push(e.path); return { value: undefined } })
+  on('fs.list', () => ({ value: [] }))
+  on('command.register', () => ({ value: undefined }))
+  on('ui.status', () => ({ value: undefined }))
+  on('ui.open', () => ({ value: { isPlaced: false } }))
+  on('ui.toast', () => ({ value: undefined }))
+  on('session.start', (_: unknown, e: any) => ({ cwd: e.cwd }))
+  await $.session.start({ cwd: '/work' } as any)
+  expect(written).toContain('/data/ps/mod-gate/sess-1')
+})

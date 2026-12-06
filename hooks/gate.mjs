@@ -236,8 +236,19 @@ function hasThisCall(turn, id) {
 const WAIT_MS = 3000
 const sleep = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms)
 
-export function run(raw) {
+// The mod (hooks/register.tsx) leaves an empty file named by the session's id
+// in the plugin's data folder when it runs. It keeps the rewrite first itself,
+// so this copy of the gate stands down.
+export function modRuns(input, env = process.env) {
+  const data = env.CLAUDE_PLUGIN_DATA
+  const id = input.session_id
+  if (!data || typeof id !== 'string' || !/^[\w-]+$/.test(id)) return false
+  return existsSync(join(data, 'mod-gate', id))
+}
+
+export function run(raw, env = process.env) {
   const input = JSON.parse(raw)
+  if (modRuns(input, env)) return 0
   if (!input.transcript_path || !existsSync(input.transcript_path)) return 0
   const until = Date.now() + (input.tool_use_id ? WAIT_MS : 0)
   let turn = loadTurn(input.transcript_path)

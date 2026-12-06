@@ -33,9 +33,10 @@
   `/sharpener-off`, conversations where you asked it to stop ("sharpener off" counts only as
   the whole message), and Projects whose memory
   says "sharpener off" (until it says "sharpener on"). In Claude Code the mod
-  runs it, with nothing to install. Where the mod doesn't run (Projects), `hooks/gate.mjs`
-  does the same check as a PreToolUse hook with Node.js, and stands down when the mod is
-  running. Its command ends in `; exit 0`, so without Node.js it does nothing and shows no
+  runs it, with nothing to install, and reads the reply as it streams, so text written
+  with a held call still counts. Where the mod doesn't run (Projects), `hooks/gate.mjs`
+  does the same check as a PreToolUse hook with Node.js, and stands down when the mod has
+  marked the session (an empty file in the plugin's data folder). Its command ends in `; exit 0`, so without Node.js it does nothing and shows no
   error.
 - "sharpener off" and "sharpener on", typed as the whole message, work everywhere with
   nothing to set up: the rules tell Claude to stop or restart the rewrite and to save the
