@@ -50,8 +50,8 @@ def grab(path, names):
         m = re.search(r"const " + n + r" =\s*\n?((?:\s*'[^']*'\s*\+?\s*\n?)+|/.*/i?|\d+)\n", src)
         out.append(re.sub(r"'\s*\+\s*'", "", " ".join(m.group(1).split())) if m else None)
     return out
-a = grab(sys.argv[1], ["HOLD_MESSAGE", "SHOWN", "STOP", "START", "NO_REWRITE_ASK", "MAX_HOLDS"])
-b = grab(sys.argv[2], ["GATE_HOLD", "GATE_SHOWN", "GATE_STOP", "GATE_START", "GATE_NO_REWRITE_ASK", "GATE_MAX_HOLDS"])
+a = grab(sys.argv[1], ["HOLD_MESSAGE", "SHOWN", "STOP", "START", "NO_REWRITE_ASK", "MAX_HOLDS", "SWITCH", "SWITCH_MAX_CHARS"])
+b = grab(sys.argv[2], ["GATE_HOLD", "GATE_SHOWN", "GATE_STOP", "GATE_START", "GATE_NO_REWRITE_ASK", "GATE_MAX_HOLDS", "GATE_SWITCH", "GATE_SWITCH_MAX_CHARS"])
 sys.exit(0 if None not in a and a == b else 1)
 PY
 

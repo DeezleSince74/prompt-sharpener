@@ -32,8 +32,15 @@ const SHOWN = /\*\*Sharpened prompt\*\*|Prompt Sharpener:/
 const OFF_NOTE = 'Prompt Sharpener is turned off'
 // Turns that no person typed: tasks from other agents, notices, scheduled runs.
 const NOT_TYPED = new Set(['peer', 'task_notification', 'system', 'scheduled', 'auto_continuation', 'host_synthetic'])
-const STOP = /\b(stop|quit|no more|don'?t|do not|turn off|switch off|disable|skip)\b[^.!?\n]{0,40}\b(rewrit\w*|sharpen\w*)|\bsharpener off\b/i
-const START = /\b(turn on|switch on|start|resume|bring back)\b[^.!?\n]{0,40}\b(rewrit\w*|sharpen\w*)|\b(turn|switch)\b[^.!?\n]{0,40}\b(rewrit\w*|sharpen\w*)[^.!?\n]{0,15}\bon\b|\bsharpener on\b/i
+const STOP = /\b(stop|quit|no more|don'?t|do not|turn off|switch off|disable|skip)\b[^.!?\n]{0,40}\b(rewrit\w*|sharpen\w*)/i
+const START = /\b(turn on|switch on|start|resume|bring back)\b[^.!?\n]{0,40}\b(rewrit\w*|sharpen\w*)|\b(turn|switch)\b[^.!?\n]{0,40}\b(rewrit\w*|sharpen\w*)[^.!?\n]{0,15}\bon\b/i
+// Project memory (Claude Code Projects) turns it off with this exact line, on a line by itself.
+const MEMORY_OFF_TEXT = 'Prompt Sharpener: off'
+const MEMORY_OFF = /(^|\n)[ \t]*(?:[-*][ \t]*)?Prompt Sharpener: off\.?[ \t]*(?=\n|$)/
+// "sharpener off" / "sharpener on" count only as the whole message; other
+// stop/start wording only in a short message, not inside a long one about it.
+const SWITCH = /^\s*(?:prompt )?sharpener (off|on)[.!]?\s*$/i
+const SWITCH_MAX_CHARS = 200
 const NO_REWRITE_ASK = /^\s*(verify|fact[- ]?check|is (this|that|it) (still )?(current|true|right|accurate)|check the docs|(improve|sharpen|rewrite|fix) (this|my|the) prompt)/i
 
 // ---- reading the transcript ----
@@ -83,30 +90,76 @@ function assistantText(entry) {
   return Array.isArray(c) ? c.filter(b => b?.type === 'text').map(b => b.text).join('\n') : ''
 }
 
-// The entries from the last typed message on, plus every typed message (for stop/start).
+// The entries from the last typed message on.
 export function loadTurn(path) {
   for (let bytes = 512 * 1024; ; bytes *= 4) {
     const { text, whole } = readTail(path, bytes)
     const entries = parseLines(text)
     let at = -1
     for (let i = entries.length - 1; i >= 0; i--) if (isTypedPrompt(entries[i])) { at = i; break }
-    if (at >= 0 || whole) {
-      const prompts = whole ? entries.filter(isTypedPrompt) : parseLines(readFileSync(path, 'utf8')).filter(isTypedPrompt)
-      return at < 0 ? null : { prompt: entries[at], after: entries.slice(at + 1), prompts }
-    }
+    if (at >= 0 || whole) return at < 0 ? null : { prompt: entries[at], after: entries.slice(at + 1) }
   }
+}
+
+// Calls fn on each line of the file, reading it in chunks (transcripts can run
+// to hundreds of megabytes).
+function eachLine(path, fn) {
+  const fd = openSync(path, 'r')
+  try {
+    const buf = Buffer.alloc(8 * 1024 * 1024)
+    let rest = ''
+    for (;;) {
+      const n = readSync(fd, buf, 0, buf.length, null)
+      if (n === 0) break
+      const lines = (rest + buf.toString('utf8', 0, n)).split('\n')
+      rest = lines.pop()
+      for (const line of lines) fn(line)
+    }
+    if (rest) fn(rest)
+  } finally {
+    closeSync(fd)
+  }
+}
+
+function strings(value, out = []) {
+  if (typeof value === 'string') out.push(value)
+  else if (Array.isArray(value)) for (const v of value) strings(v, out)
+  else if (value && typeof value === 'object') for (const v of Object.values(value)) strings(v, out)
+  return out
+}
+
+// Whether the whole conversation has the rewrite turned off: by a typed
+// "stop"/"sharpener off" (until a typed "start"/"sharpener on"), or by project
+// memory that holds the line "Prompt Sharpener: off" (until a typed start).
+// Read only when the gate is about to hold a call.
+export function isOffInConversation(path) {
+  let off = false
+  eachLine(path, line => {
+    const maybeTyped = line.includes('"type":"user"') && /sharpen|rewrit/i.test(line)
+    const maybeMemory = line.includes(MEMORY_OFF_TEXT) && line.includes('"type":"attachment"')
+    if (!maybeTyped && !maybeMemory) return
+    let entry
+    try { entry = JSON.parse(line) } catch { return }
+    if (maybeTyped && isTypedPrompt(entry)) {
+      const change = stopChange(promptText(entry) ?? '')
+      if (change !== null) off = change === 'stop'
+    } else if (entry.type === 'attachment' && strings(entry.attachment).some(t => MEMORY_OFF.test(t))) {
+      off = true
+    }
+  })
+  return off
 }
 
 // ---- deciding ----
 
-function stoppedInConversation(prompts) {
-  let stopped = false
-  for (const p of prompts) {
-    const t = promptText(p) ?? ''
-    if (START.test(t)) stopped = false
-    else if (STOP.test(t)) stopped = true
-  }
-  return stopped
+// Whether this typed message turns the rewrite off or back on for the conversation.
+export function stopChange(text) {
+  const exact = text.match(SWITCH)
+  if (exact) return exact[1].toLowerCase() === 'off' ? 'stop' : 'start'
+  if (text.length > SWITCH_MAX_CHARS) return null
+  if (START.test(text)) return 'start'
+  if (STOP.test(text)) return 'stop'
+  return null
 }
 
 // Returns 'allow' or 'hold'.
@@ -116,10 +169,10 @@ export function decide(input, turn) {
   const asked = (promptText(turn.prompt) ?? '').trimStart()
   if (asked.startsWith('/') || asked.startsWith('<')) return 'allow' // slash commands and their output
   if (NO_REWRITE_ASK.test(asked)) return 'allow'
-  if (stoppedInConversation(turn.prompts)) return 'allow'
   if (turn.after.some(e => JSON.stringify(e).includes(OFF_NOTE))) return 'allow'
   if (turn.after.some(e => SHOWN.test(assistantText(e)))) return 'allow'
   if (SHOWN.test(JSON.stringify(input.tool_input ?? ''))) return 'allow' // the rewrite is in this post
+  if (input.transcript_path && isOffInConversation(input.transcript_path)) return 'allow'
   return 'hold'
 }
 

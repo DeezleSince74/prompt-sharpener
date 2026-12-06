@@ -25,7 +25,7 @@ Project instructions, then say "sharpener off", "sharpener on" or "sharpener sta
 
 ```
 Prompt Sharpener in this project:
-1. "Sharpener off" or "sharpener on" from me: save "Prompt Sharpener: off" in project memory (or remove it), confirm in one line, and don't start a thread. While memory says off, skip the rewrite and the one-line label; keep checking outside facts quietly.
+1. "Sharpener off" or "sharpener on" from me: add the line Prompt Sharpener: off, on a line by itself, to MEMORY.md in project memory (or delete that line), confirm in one line, and don't start a thread. While MEMORY.md has that line, skip the rewrite and the one-line label; keep checking outside facts quietly.
 2. "Sharpener stats" from me: read prompt-sharpener.md in project memory and answer with a short table in the conversation, never as a thread.
 3. After each rewrite or one-line label in the project conversation, update prompt-sharpener.md in project memory: counts only (full rewrites, one-line labels, corrections, replies while off) and the date counting started. Never store prompt text there.
 ```

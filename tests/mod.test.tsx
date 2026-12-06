@@ -231,6 +231,8 @@ test('gate: which typed messages it checks', async () => {
   expect(stopChange('sharpener off')).toBe('stop')
   expect(stopChange('turn the sharpener back on')).toBe('start')
   expect(stopChange('plan a launch')).toBeNull()
+  expect(stopChange('fix the gate for sharpener off in memory')).toBeNull()
+  expect(stopChange('Sharpener on')).toBe('start')
   expect(rewriteShown('**Sharpened prompt**\n```text')).toBe(true)
   expect(rewriteShown('> **Prompt Sharpener: Already sharp.** ok')).toBe(true)
   expect(rewriteShown('Sure, starting now.')).toBe(false)

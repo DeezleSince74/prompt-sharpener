@@ -152,3 +152,31 @@ test('waits for the reply to be saved before deciding', async () => {
   const code = await new Promise(res => child.on('exit', res))
   assert.equal(code, 0)
 })
+
+// Project memory, as Claude Code saves it into the transcript when a conversation starts.
+const memory = content => ({ type: 'attachment', attachment: { type: 'instructions', files: [{ path: '/memory/MEMORY.md', type: 'Project', content }] } })
+
+test('stands down when project memory holds the line "Prompt Sharpener: off"', () => {
+  assert.equal(call([memory('# Memory\n- Prompt Sharpener: off\n- Tasks go in the Tasks doc'), typed('plan a launch')]).code, 0)
+  assert.equal(call([memory('Prompt Sharpener: off'), typed('one'), said('ok'), typed('plan a launch')]).code, 0)
+})
+
+test('memory off ends when the user types "sharpener on"', () => {
+  assert.equal(call([memory('Prompt Sharpener: off'), typed('sharpener on'), typed('plan a launch')]).code, 2)
+})
+
+test('the phrase inside a sentence is not the off line', () => {
+  const instructions = memory('1. "Sharpener off" from me: add the line Prompt Sharpener: off, on a line by itself, to MEMORY.md.')
+  assert.equal(call([instructions, typed('plan a launch')]).code, 2)
+})
+
+test("Claude's own text is never read as the off line", () => {
+  assert.equal(call([typed('first'), said('Prompt Sharpener: off'), typed('plan a launch')]).code, 2)
+})
+
+test('talking about the switch is not using it', () => {
+  assert.equal(call([typed('fix the gate for sharpener off in memory'), typed('plan a launch')]).code, 2)
+  const long = 'Here is a long note about the plugin. ' .repeat(6) + "Users say don't show a rewrite when they ask."
+  assert.equal(call([typed(long), typed('plan a launch')]).code, 2)
+  assert.equal(call([typed('Sharpener off.'), typed('plan a launch')]).code, 0)
+})

@@ -30,7 +30,8 @@
   It reads only the current conversation's transcript on your computer, keeps a tiny
   per-message counter in the temp folder, and sends nothing anywhere. It skips slash
   commands, tasks from other agents, subagents, fact checks, prompt-improvement requests,
-  `/sharpener-off`, and conversations where you asked it to stop. In Claude Code the mod
+  `/sharpener-off`, conversations where you asked it to stop ("sharpener off" counts only as
+  the whole message), and Projects whose memory holds the line `Prompt Sharpener: off`. In Claude Code the mod
   runs it, with nothing to install. Where the mod doesn't run (Projects), `hooks/gate.mjs`
   does the same check as a PreToolUse hook with Node.js, and stands down when the mod is
   running. Its command ends in `; exit 0`, so without Node.js it does nothing and shows no

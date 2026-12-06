@@ -207,12 +207,17 @@ export const GATE_HOLD =
   'Then make this call again.'
 export const GATE_MAX_HOLDS = 3
 const GATE_SHOWN = /\*\*Sharpened prompt\*\*|Prompt Sharpener:/
-const GATE_STOP = /\b(stop|quit|no more|don'?t|do not|turn off|switch off|disable|skip)\b[^.!?\n]{0,40}\b(rewrit\w*|sharpen\w*)|\bsharpener off\b/i
-const GATE_START = /\b(turn on|switch on|start|resume|bring back)\b[^.!?\n]{0,40}\b(rewrit\w*|sharpen\w*)|\b(turn|switch)\b[^.!?\n]{0,40}\b(rewrit\w*|sharpen\w*)[^.!?\n]{0,15}\bon\b|\bsharpener on\b/i
+const GATE_STOP = /\b(stop|quit|no more|don'?t|do not|turn off|switch off|disable|skip)\b[^.!?\n]{0,40}\b(rewrit\w*|sharpen\w*)/i
+const GATE_START = /\b(turn on|switch on|start|resume|bring back)\b[^.!?\n]{0,40}\b(rewrit\w*|sharpen\w*)|\b(turn|switch)\b[^.!?\n]{0,40}\b(rewrit\w*|sharpen\w*)[^.!?\n]{0,15}\bon\b/i
+const GATE_SWITCH = /^\s*(?:prompt )?sharpener (off|on)[.!]?\s*$/i
+const GATE_SWITCH_MAX_CHARS = 200
 const GATE_NO_REWRITE_ASK = /^\s*(verify|fact[- ]?check|is (this|that|it) (still )?(current|true|right|accurate)|check the docs|(improve|sharpen|rewrite|fix) (this|my|the) prompt)/i
 
 // Whether this typed message turns the rewrite off or back on for the conversation.
 export function stopChange(text: string): 'stop' | 'start' | null {
+  const exact = text.match(GATE_SWITCH)
+  if (exact) return exact[1].toLowerCase() === 'off' ? 'stop' : 'start'
+  if (text.length > GATE_SWITCH_MAX_CHARS) return null
   if (GATE_START.test(text)) return 'start'
   if (GATE_STOP.test(text)) return 'stop'
   return null
