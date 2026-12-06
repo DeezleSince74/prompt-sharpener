@@ -216,7 +216,7 @@ const GATE_NO_REWRITE_ASK = /^\s*(verify|fact[- ]?check|is (this|that|it) (still
 // Whether this typed message turns the rewrite off or back on for the conversation.
 export function stopChange(text: string): 'stop' | 'start' | null {
   const exact = text.match(GATE_SWITCH)
-  if (exact) return exact[1].toLowerCase() === 'off' ? 'stop' : 'start'
+  if (exact) return exact[1]?.toLowerCase() === 'off' ? 'stop' : 'start'
   if (text.length > GATE_SWITCH_MAX_CHARS) return null
   if (GATE_START.test(text)) return 'start'
   if (GATE_STOP.test(text)) return 'stop'
