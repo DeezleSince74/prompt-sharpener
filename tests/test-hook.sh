@@ -19,8 +19,8 @@ d=json.load(open(sys.argv[1]))["hooks"]
 for ev,groups in sorted(d.items()):
   for g in groups:
     for h in g["hooks"]: print(ev+"\t"+g.get("matcher","")+"\t"+h["type"]+"\t"+h["command"])' "$hooks_json")"
-expected="$(printf '%s\t%s\t%s\t%s\n' PreToolUse '*' command 'node "${CLAUDE_PLUGIN_ROOT}/hooks/gate.mjs"; exit 0' Stop '' command 'node "${CLAUDE_PLUGIN_ROOT}/hooks/stats.mjs"; exit 0' UserPromptSubmit '' command 'cat "${CLAUDE_PLUGIN_ROOT}/hooks/rules.json"' UserPromptSubmit '' command 'node "${CLAUDE_PLUGIN_ROOT}/hooks/stats.mjs" prompt; exit 0')"
-[[ "$cmds" == "$expected" ]]; check "hooks.json runs exactly four commands: cat the rules, the gate (every tool), and the Projects stats counter (Stop and UserPromptSubmit)"
+expected="$(printf '%s\t%s\t%s\t%s\n' PreToolUse '*' command 'node "${CLAUDE_PLUGIN_ROOT}/hooks/gate.mjs"; exit 0' PreToolUse '*' command 'node "${CLAUDE_PLUGIN_ROOT}/hooks/stats.mjs" tool; exit 0' Stop '' command 'node "${CLAUDE_PLUGIN_ROOT}/hooks/stats.mjs"; exit 0' UserPromptSubmit '' command 'cat "${CLAUDE_PLUGIN_ROOT}/hooks/rules.json"' UserPromptSubmit '' command 'node "${CLAUDE_PLUGIN_ROOT}/hooks/stats.mjs" prompt; exit 0')"
+[[ "$cmds" == "$expected" ]]; check "hooks.json runs exactly five commands: cat the rules, the gate (every tool), and the Projects stats counter (message, tool call, reply end)"
 ! grep -q '"shell"\|"args"' "$hooks_json"; check "no shell or args override, so both default shells run them"
 
 # The gate sends nothing anywhere: no network, no child processes.

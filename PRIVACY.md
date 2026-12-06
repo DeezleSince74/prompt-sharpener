@@ -10,10 +10,12 @@ Prompt Sharpener does not collect or send any personal data.
   reply has shown the rewrite yet, and keeps a tiny per-message counter in your system's
   temp folder. Neither hook sends anything anywhere, and the plugin makes no network
   requests.
-- In Claude Code Projects only, a third small Node.js script counts this conversation's
-  rewrites, one-line labels and replies while off after each reply, and asks Claude to
-  save one line (those counts and the conversation's id) in `prompt-sharpener.md` in
-  project memory, which Anthropic keeps with the project. It never stores what you typed.
+- In Claude Code Projects only, a third small Node.js script sorts each reply as a full
+  rewrite, a one-line label or a reply without a rewrite, and asks Claude to save one
+  line (those counts and a conversation id) in `prompt-sharpener.md` in project memory,
+  which Anthropic keeps with the project. While the conversation runs it keeps the
+  counts in one owner-only file in the temp folder of the project's sandbox. It never
+  stores what you typed or what Claude wrote.
   "sharpener stats" shows the totals. Outside Projects it does nothing.
 - In Claude Code, the plugin's mod shows your latest rewrites in a side pane. It keeps
   those for the current session only. On your computer, in Claude Code's plugin storage,

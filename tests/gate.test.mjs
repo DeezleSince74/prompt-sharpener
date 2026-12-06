@@ -1,5 +1,5 @@
 // Tests for the PreToolUse gate (hooks/gate.mjs). No model calls.
-// Run: node --test tests/
+// Run: node --test tests/*.test.mjs
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'

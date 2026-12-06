@@ -22,8 +22,16 @@ plugin's own `hooks/rules.json`. It reads nothing else and writes nothing.
 The gate runs right before Claude uses a tool. It reads the current conversation's
 transcript file on your computer to check that the reply showed the rewrite first, and
 keeps a tiny counter per message in your temp folder so it never holds more than three
-rounds. In Claude Code the mod does this check itself, so nothing needs installing. In
-Claude Code Projects, a small Node.js script does it. Neither one goes online.
+rounds. In Claude Code the mod does this check itself, so nothing needs installing.
+Elsewhere a small Node.js script does it. In Claude Code Projects, hooks can't see the
+transcript, so the script lets every call through and the rules alone keep the rewrite
+first. Neither one goes online.
+
+In Projects, a third hook counts replies for "sharpener stats". It reads your typed
+message to skip the switch and stats messages, notes whether a message Claude posts with
+a tool holds a rewrite or label, and sorts each reply when it ends. It keeps only the
+counts, in one owner-only file in the sandbox's temp folder, and asks Claude to save one
+line of counts in project memory.
 
 The mod (Claude Code only) reads the current conversation to show the latest rewrite in
 its pane. It keeps two things on your computer, in Claude Code's plugin storage: whether
@@ -41,9 +49,10 @@ The plugin collects nothing and sends nothing anywhere. There's no server, no te
 
 ## Security
 
-The plugin runs two fixed commands: the rules hook's `cat`, which prints a text file that
-ships with it, and the gate, a short Node.js script that reads the current conversation's
-transcript on your computer. Neither goes online, and there's no server (see
+The plugin runs three fixed commands: the rules hook's `cat`, which prints a text file
+that ships with it; the gate, a short Node.js script that reads the current
+conversation's transcript on your computer; and, in Projects only, the stats counter.
+None goes online, and there's no server (see
 [How it works](how-it-works.md)). To report a
 security problem privately, use this repository's **Security** tab on GitHub.
 [SECURITY.md](../SECURITY.md) has the details.

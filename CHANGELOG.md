@@ -23,10 +23,11 @@
 - Works in Claude Code Projects: a reply that only starts a thread or task still opens
   with the rewrite or label, and a task another agent hands over is done as given, with
   no second rewrite. The help and docs add a short project-instructions block for
-  "sharpener off", "sharpener on" and "sharpener stats". In Projects the plugin counts
-  each conversation's replies itself (a Node.js Stop hook) and Claude saves one line of
-  counts per conversation in project memory, so totals are exact; the stats reply opens
-  with "Prompt Sharpener: Stats." and shows the start date in your time zone.
+  "sharpener off", "sharpener on" and "sharpener stats". In Projects the plugin sorts
+  each reply itself (full rewrite, one-line label, or reply without a rewrite) from the
+  hook inputs, since hooks there get no transcript, and Claude saves one line of counts
+  per conversation in project memory, so totals are exact; the stats reply opens with
+  "Prompt Sharpener: Stats." and shows the start date in your time zone.
 - New gate: if Claude is about to
   use a tool on a typed message before showing the rewrite or label, the gate holds that
   round of calls and tells Claude to write it first. At most three rounds per message.
@@ -37,10 +38,11 @@
   the whole message), and Projects whose memory
   says "sharpener off" (until it says "sharpener on"). In Claude Code the mod
   runs it, with nothing to install, and reads the reply as it streams, so text written
-  with a held call still counts. Where the mod doesn't run (Projects), `hooks/gate.mjs`
+  with a held call still counts. Where the mod doesn't run, `hooks/gate.mjs`
   does the same check as a PreToolUse hook with Node.js, and stands down when the mod has
   marked the session (an empty file in the plugin's data folder). Its command ends in `; exit 0`, so without Node.js it does nothing and shows no
-  error.
+  error. In Projects, hooks get no transcript, so the gate lets calls through there and
+  the rules alone keep the rewrite first.
 - "sharpener off" and "sharpener on", typed as the whole message, work everywhere with
   nothing to set up: the rules tell Claude to stop or restart the rewrite and to save the
   setting in its memory (project memory in Claude Code Projects), and in Claude Code the
