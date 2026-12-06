@@ -32,6 +32,14 @@ if command -v node >/dev/null; then
 fi
 echo '{}' | CLAUDE_PLUGIN_ROOT="$here" PATH=/nonexistent /bin/bash -c 'node "${CLAUDE_PLUGIN_ROOT}/hooks/stats.mjs"; exit 0' 2>/dev/null; check "without Node.js the stats command exits 0 (no hook error shown)"
 
+# Claude's plugin upload refuses a skill whose description is over 1,024 characters.
+python3 -I - "$here"/skills/*/SKILL.md <<'PY'; check "every skill description is 1,024 characters or fewer (the upload limit)"
+import re, sys
+for p in sys.argv[1:]:
+    m = re.search(r"^description: (.*)$", open(p).read(), re.M)
+    if not m or len(m.group(1)) > 1024: sys.exit(1)
+PY
+
 # Plain printable ASCII only, so no shell or Windows code page can garble it.
 [[ -s "$rules" ]] && ! LC_ALL=C grep -q '[^ -~]' "$rules"; check "rules.txt is plain ASCII text"
 
