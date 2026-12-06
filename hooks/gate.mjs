@@ -90,7 +90,7 @@ function parseLines(text) {
   return out
 }
 
-function promptText(entry) {
+export function promptText(entry) {
   const c = entry.message?.content
   if (typeof c === 'string') return c
   if (!Array.isArray(c) || c.some(b => b?.type === 'tool_result')) return null
@@ -104,7 +104,7 @@ export function isTypedPrompt(entry) {
   return promptText(entry) !== null
 }
 
-function assistantText(entry) {
+export function assistantText(entry) {
   if (entry?.type !== 'assistant') return ''
   const c = entry.message?.content
   if (typeof c === 'string') return c
@@ -124,7 +124,7 @@ export function loadTurn(path) {
 
 // Calls fn on each line of the file, reading it in chunks (transcripts can run
 // to hundreds of megabytes).
-function eachLine(path, fn) {
+export function eachLine(path, fn) {
   const fd = openSync(path, 'r')
   try {
     const buf = Buffer.alloc(8 * 1024 * 1024)
@@ -142,7 +142,7 @@ function eachLine(path, fn) {
   }
 }
 
-function strings(value, out = []) {
+export function strings(value, out = []) {
   if (typeof value === 'string') out.push(value)
   else if (Array.isArray(value)) for (const v of value) strings(v, out)
   else if (value && typeof value === 'object') for (const v of Object.values(value)) strings(v, out)

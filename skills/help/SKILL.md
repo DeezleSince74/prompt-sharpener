@@ -69,19 +69,17 @@ In a Claude Code Project (web, desktop and mobile), it works with nothing to set
   off or on. Claude saves the setting in project memory, so it holds in later
   conversations too.
 
+- **"sharpener stats"**, typed as the whole message, shows how many full rewrites,
+  one-line labels and replies while off this project has had. The plugin counts them
+  itself from each conversation after every reply, and Claude saves one line per
+  conversation (counts and a conversation id, never what you typed) in
+  `prompt-sharpener.md` in project memory. Each save replaces that conversation's line,
+  so the totals stay exact. The first time, Claude asks your time zone, so the "Counted
+  since" date matches your calendar.
+
 The side pane, the row above the message box and the `/sharpener` commands don't appear
-in Projects. For counts there, paste this into Project settings > Memory > Project
-instructions, then say "sharpener stats":
-
-```
-Prompt Sharpener stats in this project:
-1. "Sharpener stats" from me: open the reply with the line "> **Prompt Sharpener: Stats.** Counted since <date>." and then a short table from prompt-sharpener.md in project memory, in the conversation, never as a thread. This reply is not counted.
-2. After each rewrite or one-line label in the project conversation, update prompt-sharpener.md in project memory: counts only (full rewrites, one-line labels, corrections, replies while off) and the date counting started. Never store prompt text there.
-3. Dates are my local date, never the server's (the cloud runs on UTC, a day ahead in the evening in the Americas). If project memory has no "Time zone:" line, ask me once for my time zone and save it there, for example "Time zone: America/New_York".
-```
-
-These counts live in project memory, which is kept with the project on
-Anthropic's side, unlike the Claude Code counts, which stay on your computer. Claude saves
+in Projects. Project memory is kept with the project on Anthropic's side, unlike the
+Claude Code counts, which stay on your computer. Claude saves
 the off switch itself; if a new conversation still shows rewrites, say "sharpener off"
 again.
 

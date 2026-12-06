@@ -15,7 +15,7 @@ organization tell Claude.
 
 ## What it reads and writes
 
-The plugin is a skill, its reference guides, two hooks and, in Claude Code, one mod. The
+The plugin is a skill, its reference guides, three small hooks (the rules, the gate and, in Projects, a stats counter) and, in Claude Code, one mod. The
 rules hook runs one command each time you send a message: `cat`, which prints the
 plugin's own `hooks/rules.json`. It reads nothing else and writes nothing.
 

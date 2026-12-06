@@ -9,7 +9,7 @@ for a security problem. You can expect a first reply within 7 days.
 
 ## What the plugin can do on your computer
 
-- **Two hooks, two fixed commands.** In Claude Code, each time you send a message, the
+- **Fixed commands only.** In Claude Code, each time you send a message, the
   plugin runs `cat "${CLAUDE_PLUGIN_ROOT}/hooks/rules.json"`, which prints a text file that
   ships with the plugin (the rules from `hooks/rules.txt`, wrapped as hook output). It reads
   no input, files or environment beyond that file, and writes nothing.
@@ -24,9 +24,16 @@ for a security problem. You can expect a first reply within 7 days.
   Code the mod does this same check itself (see below). It leaves one empty file named by
   the session's id in the plugin's data folder (`mod-gate/`, cleared after a week), and
   the Node.js gate stands down when it finds that file, so Claude Code users need no Node.js. Without Node.js elsewhere, this copy doesn't run.
-- Neither hook makes network requests. `tests/test-hook.sh` fails if either command
-  changes, if the gate gains a network or process call, or if the rules file holds
-  anything but plain printable text. `tests/gate.test.mjs` covers the gate.
+- **The Projects stats counter.** After each reply and on each message, the plugin runs
+  `node "${CLAUDE_PLUGIN_ROOT}/hooks/stats.mjs"; exit 0` (with `prompt` on messages). It
+  does nothing unless `CLAUDE_CODE_PROJECTS_SESSION` is set. In Projects it reads the
+  current conversation's transcript, counts the replies, keeps the last count in one
+  small file in the temp folder (`prompt-sharpener-stats/`) so it asks only when a count
+  changes, and asks Claude to save one line of counts in project memory. It writes
+  nothing else, has no network or process calls, and any error prints nothing.
+- No hook makes network requests. `tests/test-hook.sh` fails if either command
+  changes, if the gate or the stats counter gains a network or process call, or if the rules file holds
+  anything but plain printable text. `tests/gate.test.mjs` covers the gate and `tests/stats.test.mjs` the counter.
 - **One Claude Code mod, nothing to install.** `hooks/register.tsx` runs inside Claude Code
   only (not in Cowork or Claude chat), with no access to your shell or to Node. It reads the
   plugin's own `hooks/rules.txt` and the current conversation, so it can show the latest

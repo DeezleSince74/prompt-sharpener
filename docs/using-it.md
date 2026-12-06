@@ -24,18 +24,15 @@ don't appear in Projects.
 on, with nothing to set up. Claude saves the setting in project memory, so later
 conversations in the project keep it.
 
-For counts in a project, paste this into Project settings > Memory > Project
-instructions, then say "sharpener stats":
-
-```
-Prompt Sharpener stats in this project:
-1. "Sharpener stats" from me: open the reply with the line "> **Prompt Sharpener: Stats.** Counted since <date>." and then a short table from prompt-sharpener.md in project memory, in the conversation, never as a thread. This reply is not counted.
-2. After each rewrite or one-line label in the project conversation, update prompt-sharpener.md in project memory: counts only (full rewrites, one-line labels, corrections, replies while off) and the date counting started. Never store prompt text there.
-3. Dates are my local date, never the server's (the cloud runs on UTC, a day ahead in the evening in the Americas). If project memory has no "Time zone:" line, ask me once for my time zone and save it there, for example "Time zone: America/New_York".
-```
-
-These counts live in project memory, kept with the project on Anthropic's side, unlike the
-Claude Code counts, which stay on your computer.
+"sharpener stats", typed as the whole message, shows how many full rewrites,
+one-line labels and replies while off this project has had. The plugin counts them
+itself from each conversation after every reply, and Claude saves one line per
+conversation (counts and a conversation id, never what you typed) in
+`prompt-sharpener.md` in project memory. Each save replaces that conversation's line,
+so the totals stay exact. The first time, Claude asks your time zone, so the "Counted
+since" date matches your calendar.
+Project memory is kept with the project on Anthropic's side, unlike the Claude Code
+counts, which stay on your computer.
 
 **Cowork and Claude chat** (web, desktop, mobile): Claude uses it on its own for most
 requests, including clear ones, and for the rest of the conversation once it has

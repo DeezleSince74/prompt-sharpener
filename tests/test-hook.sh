@@ -19,12 +19,18 @@ d=json.load(open(sys.argv[1]))["hooks"]
 for ev,groups in sorted(d.items()):
   for g in groups:
     for h in g["hooks"]: print(ev+"\t"+g.get("matcher","")+"\t"+h["type"]+"\t"+h["command"])' "$hooks_json")"
-expected="$(printf '%s\t%s\t%s\t%s\n' PreToolUse '*' command 'node "${CLAUDE_PLUGIN_ROOT}/hooks/gate.mjs"; exit 0' UserPromptSubmit '' command 'cat "${CLAUDE_PLUGIN_ROOT}/hooks/rules.json"')"
-[[ "$cmds" == "$expected" ]]; check "hooks.json runs exactly two commands: cat the rules (UserPromptSubmit) and the gate (PreToolUse, every tool)"
+expected="$(printf '%s\t%s\t%s\t%s\n' PreToolUse '*' command 'node "${CLAUDE_PLUGIN_ROOT}/hooks/gate.mjs"; exit 0' Stop '' command 'node "${CLAUDE_PLUGIN_ROOT}/hooks/stats.mjs"; exit 0' UserPromptSubmit '' command 'cat "${CLAUDE_PLUGIN_ROOT}/hooks/rules.json"' UserPromptSubmit '' command 'node "${CLAUDE_PLUGIN_ROOT}/hooks/stats.mjs" prompt; exit 0')"
+[[ "$cmds" == "$expected" ]]; check "hooks.json runs exactly four commands: cat the rules, the gate (every tool), and the Projects stats counter (Stop and UserPromptSubmit)"
 ! grep -q '"shell"\|"args"' "$hooks_json"; check "no shell or args override, so both default shells run them"
 
 # The gate sends nothing anywhere: no network, no child processes.
-! grep -Eq "node:(http|https|net|dgram|tls|child_process)|fetch\(" "$here/hooks/gate.mjs"; check "the gate has no network or process calls"
+! grep -Eq "node:(http|https|net|dgram|tls|child_process)|fetch\(" "$here/hooks/gate.mjs" "$here/hooks/stats.mjs"; check "the gate and the stats counter have no network or process calls"
+if command -v node >/dev/null; then
+  node --test "$here/tests/stats.test.mjs" >/dev/null 2>&1; check "the stats counter's own tests pass (node --test tests/stats.test.mjs)"
+  out="$(echo '{"prompt":"sharpener stats"}' | env -u CLAUDE_CODE_PROJECTS_SESSION CLAUDE_PLUGIN_ROOT="$here" bash -c 'node "${CLAUDE_PLUGIN_ROOT}/hooks/stats.mjs" prompt; exit 0')"
+  [[ $? -eq 0 && -z "$out" ]]; check "outside Projects the stats counter prints nothing"
+fi
+echo '{}' | CLAUDE_PLUGIN_ROOT="$here" PATH=/nonexistent /bin/bash -c 'node "${CLAUDE_PLUGIN_ROOT}/hooks/stats.mjs"; exit 0' 2>/dev/null; check "without Node.js the stats command exits 0 (no hook error shown)"
 if command -v node >/dev/null; then
   node --test "$here/tests/gate.test.mjs" >/dev/null 2>&1; check "the gate's own tests pass (node --test tests/gate.test.mjs)"
   echo '{"transcript_path":"/nonexistent"}' | CLAUDE_PLUGIN_ROOT="$here" bash -c 'node "${CLAUDE_PLUGIN_ROOT}/hooks/gate.mjs"; exit 0'; check "the gate command lets a call through when it has nothing to read"

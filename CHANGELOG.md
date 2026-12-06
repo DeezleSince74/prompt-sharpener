@@ -23,7 +23,10 @@
 - Works in Claude Code Projects: a reply that only starts a thread or task still opens
   with the rewrite or label, and a task another agent hands over is done as given, with
   no second rewrite. The help and docs add a short project-instructions block for
-  "sharpener off", "sharpener on" and "sharpener stats" (counts kept in project memory).
+  "sharpener off", "sharpener on" and "sharpener stats". In Projects the plugin counts
+  each conversation's replies itself (a Node.js Stop hook) and Claude saves one line of
+  counts per conversation in project memory, so totals are exact; the stats reply opens
+  with "Prompt Sharpener: Stats." and shows the start date in your time zone.
 - New gate: if Claude is about to
   use a tool on a typed message before showing the rewrite or label, the gate holds that
   round of calls and tells Claude to write it first. At most three rounds per message.
