@@ -75,8 +75,9 @@ instructions, then say "sharpener stats":
 
 ```
 Prompt Sharpener stats in this project:
-1. "Sharpener stats" from me: read prompt-sharpener.md in project memory and answer with a short table in the conversation, never as a thread.
+1. "Sharpener stats" from me: open the reply with the line "> **Prompt Sharpener: Stats.** Counted since <date>." and then a short table from prompt-sharpener.md in project memory, in the conversation, never as a thread. This reply is not counted.
 2. After each rewrite or one-line label in the project conversation, update prompt-sharpener.md in project memory: counts only (full rewrites, one-line labels, corrections, replies while off) and the date counting started. Never store prompt text there.
+3. Dates are my local date, never the server's (the cloud runs on UTC, a day ahead in the evening in the Americas). If project memory has no "Time zone:" line, ask me once for my time zone and save it there, for example "Time zone: America/New_York".
 ```
 
 These counts live in project memory, which is kept with the project on
