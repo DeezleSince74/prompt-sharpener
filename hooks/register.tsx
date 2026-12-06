@@ -196,8 +196,8 @@ async function lastReply($: $): Promise<string> {
 }
 
 // ---- the gate (keeps the rewrite first) ------------------------------------
-// The same check as hooks/gate.mjs, done inside Claude Code so it needs no
-// Node.js. tests/test-hook.sh checks the two copies of these lines match.
+// Runs inside Claude Code, so it needs no Node.js. Projects has no mod and its
+// hooks can't see the conversation, so there the rules alone keep it first.
 export const GATE_HOLD =
   'Prompt Sharpener: not yet. The user typed a request, and this reply has no rewrite yet. ' +
   'Before any tool call, write the rewrite as text: the Sharpened prompt block and its Assumptions line, ' +
@@ -235,32 +235,6 @@ async function currentBatch($: $, fallback: string): Promise<string> {
   const rows = await $.session.messages({ last: 5 })
   const last = Array.isArray(rows) ? [...rows].reverse().find(row => row.role === 'assistant') : undefined
   return last?.uuid ?? fallback
-}
-
-// Tells the Node.js gate (hooks/gate.mjs) that this mod runs in this session
-// and keeps the rewrite first itself, so the Node.js copy stands down. One
-// empty file per session, named by its id, in the plugin's data folder on this
-// device; files older than a week are cleared.
-export const MOD_GATE_DIR = 'mod-gate'
-const WEEK_MS = 7 * 24 * 60 * 60 * 1000
-
-async function markModGate($: $): Promise<void> {
-  try {
-    const env = await $.process.hookEnv()
-    const data = env.CLAUDE_PLUGIN_DATA
-    const id = env.CLAUDE_CODE_SESSION_ID
-    if (!data || !id) return
-    const dir = `${data}/${MOD_GATE_DIR}`
-    await $.fs.write(`${dir}/${id}`, '')
-    const now = Date.now()
-    for (const entry of await $.fs.list(dir)) {
-      if (entry.kind === 'file' && entry.mtimeMs > 0 && now - entry.mtimeMs > WEEK_MS) {
-        await $.fs.remove(`${dir}/${entry.name}`).catch(() => undefined)
-      }
-    }
-  } catch {
-    // Without the marker the Node.js gate runs too; the rewrite still comes first.
-  }
 }
 
 let rules: string | null = null
@@ -318,7 +292,6 @@ export const register: Register = (on, options) => {
     // Earlier builds wrote to the status line under the message box; clear any
     // text they left, since the row above the message box replaces it.
     $.ui.status(undefined)
-    await markModGate($)
     const value = await loadSwitch($)
     await loadCounts($)
     if (!value) await say($, statusFor({ state: 'off' }))
@@ -416,18 +389,6 @@ export const register: Register = (on, options) => {
     }
     return { deny: GATE_HOLD }
   }).catch(($, e, next) => next(e))
-
-  // With this mod running the gate above has decided already. The Node.js gate
-  // stands down on its own (markModGate); this drops its hold too, where the
-  // engine runs the plugin's command hooks beneath this one.
-  on('classic.PreToolUse', async ($, e, next) => {
-    const result = await next(e)
-    if (result.deny !== undefined && result.deny.startsWith('Prompt Sharpener: not yet.')) {
-      const { deny: _held, ...rest } = result
-      return rest
-    }
-    return result
-  })
 
   // 2. The rules, once per session, in the system prompt.
   on('prompt.compose', async ($, e, next) => {

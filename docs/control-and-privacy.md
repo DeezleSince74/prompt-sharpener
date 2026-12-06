@@ -15,19 +15,16 @@ organization tell Claude.
 
 ## What it reads and writes
 
-The plugin is a skill, its reference guides, three small hooks (the rules, the gate and, in Projects, a stats counter) and, in Claude Code, one mod. The
+The plugin is a skill, its reference guides, a rules hook, a stats counter for Projects and, in Claude Code, one mod. The
 rules hook runs one command each time you send a message: `cat`, which prints the
 plugin's own `hooks/rules.json`. It reads nothing else and writes nothing.
 
-The gate runs right before Claude uses a tool. It reads the current conversation's
-transcript file on your computer to check that the reply showed the rewrite first, and
-keeps a tiny counter per message in your temp folder so it never holds more than three
-rounds. In Claude Code the mod does this check itself, so nothing needs installing.
-Elsewhere a small Node.js script does it. In Claude Code Projects, hooks can't see the
-transcript, so the script lets every call through and the rules alone keep the rewrite
-first. Neither one goes online.
+In Claude Code, the mod's gate checks, right before Claude uses a tool, that the reply
+showed the rewrite first, and holds at most three rounds per message. In Claude Code
+Projects there's no mod and hooks can't see the conversation, so the rules alone keep
+the rewrite first.
 
-In Projects, a third hook counts replies for "sharpener stats". It reads your typed
+In Projects, the stats counter counts replies for "sharpener stats". It reads your typed
 message to skip the switch and stats messages, notes whether a message Claude posts with
 a tool holds a rewrite or label, and sorts each reply when it ends. It keeps only the
 counts, in one owner-only file in the sandbox's temp folder, and asks Claude to save one
@@ -49,10 +46,8 @@ The plugin collects nothing and sends nothing anywhere. There's no server, no te
 
 ## Security
 
-The plugin runs three fixed commands: the rules hook's `cat`, which prints a text file
-that ships with it; the gate, a short Node.js script that reads the current
-conversation's transcript on your computer; and, in Projects only, the stats counter.
-None goes online, and there's no server (see
+The plugin runs two fixed commands: the rules hook's `cat`, which prints a text file
+that ships with it, and, in Projects only, the stats counter. Neither goes online, and there's no server (see
 [How it works](how-it-works.md)). To report a
 security problem privately, use this repository's **Security** tab on GitHub.
 [SECURITY.md](../SECURITY.md) has the details.

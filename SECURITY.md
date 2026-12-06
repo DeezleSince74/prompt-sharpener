@@ -13,17 +13,6 @@ for a security problem. You can expect a first reply within 7 days.
   plugin runs `cat "${CLAUDE_PLUGIN_ROOT}/hooks/rules.json"`, which prints a text file that
   ships with the plugin (the rules from `hooks/rules.txt`, wrapped as hook output). It reads
   no input, files or environment beyond that file, and writes nothing.
-- **The gate.** Before each tool call, the plugin runs
-  `node "${CLAUDE_PLUGIN_ROOT}/hooks/gate.mjs"; exit 0`. The `exit 0` means a missing
-  Node.js shows no hook error; the gate refuses a call through its JSON reply instead. It reads the hook input and the current
-  session's transcript file, both on your computer, to see whether the reply has shown
-  the rewrite yet. If not, it refuses that one round of calls with a note telling Claude
-  to write the rewrite first; at most three rounds per message. It writes one small file
-  per message in the system temp folder (`prompt-sharpener-gate/`) to count those rounds.
-  It has no network or process calls, and any error lets the call through. In Claude
-  Code the mod does this same check itself (see below). It leaves one empty file named by
-  the session's id in the plugin's data folder (`mod-gate/`, cleared after a week), and
-  the Node.js gate stands down when it finds that file, so Claude Code users need no Node.js. Without Node.js elsewhere, this copy doesn't run.
 - **The Projects stats counter.** The plugin runs
   `node "${CLAUDE_PLUGIN_ROOT}/hooks/stats.mjs"; exit 0` with `prompt` on each message,
   `tool` before each tool call, and nothing after each reply. It does nothing unless
@@ -36,18 +25,17 @@ for a security problem. You can expect a first reply within 7 days.
   changes, it asks Claude once, with a Stop-hook block, to save one line in project
   memory; it skips its own follow-up turn (`stop_hook_active`). It writes nothing else,
   has no network or process calls, and any error prints nothing.
-- **The gate in Projects.** Hooks there can't read the transcript, so `gate.mjs` lets
-  every call through; the rules alone keep the rewrite first.
 - No hook makes network requests. `tests/test-hook.sh` fails if any command
-  changes, if the gate or the stats counter gains a network or process call, or if the rules file holds
-  anything but plain printable text. `tests/gate.test.mjs` covers the gate and `tests/stats.test.mjs` the counter.
+  changes, if the stats counter gains a network or process call, or if the rules file holds
+  anything but plain printable text. `tests/stats.test.mjs` covers the counter.
 - **One Claude Code mod, nothing to install.** `hooks/register.tsx` runs inside Claude Code
   only (not in Cowork or Claude chat), with no access to your shell or to Node. It reads the
   plugin's own `hooks/rules.txt` and the current conversation, so it can show the latest
   rewrite in its pane and to run the gate: before a tool call, it checks whether the reply
   has shown the rewrite and, if not, refuses that round of calls (at most three per
   message). It keeps an on/off switch and a few counts in Claude Code's plugin
-  storage on your computer. It makes no network requests and writes no files.
+  storage on your computer. It makes no network requests and writes no files. Claude
+  Code Projects has no mod, so there the rules alone keep the rewrite first.
   `tests/mod.test.tsx` covers it. `scripts/build-rules.mjs` is a tool for editing the
   rules; the plugin never runs it.
 - **No server, no tools.** The plugin adds no MCP (Model Context Protocol) server and no

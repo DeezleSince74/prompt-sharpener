@@ -4,13 +4,9 @@ Prompt Sharpener does not collect or send any personal data.
 
 - The plugin is a skill that tells Claude how to rewrite prompts and check facts, plus
   small hooks. The first prints a text file that ships with the plugin
-  each time you send a message. The second, the gate, runs before Claude's tool calls (in
-  Claude Code the mod does this check; elsewhere a small Node.js script does): it
-  reads the current conversation on your computer to see whether the
-  reply has shown the rewrite yet, and keeps a tiny per-message counter in your system's
-  temp folder. Neither hook sends anything anywhere, and the plugin makes no network
-  requests.
-- In Claude Code Projects only, a third small Node.js script sorts each reply as a full
+  each time you send a message. It sends nothing anywhere, and the plugin makes no
+  network requests.
+- In Claude Code Projects only, a small Node.js script sorts each reply as a full
   rewrite, a one-line label or a reply without a rewrite, and asks Claude to save one
   line (those counts and a conversation id) in `prompt-sharpener.md` in project memory,
   which Anthropic keeps with the project. While the conversation runs it keeps the

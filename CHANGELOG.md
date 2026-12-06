@@ -31,18 +31,13 @@
 - New gate: if Claude is about to
   use a tool on a typed message before showing the rewrite or label, the gate holds that
   round of calls and tells Claude to write it first. At most three rounds per message.
-  It reads only the current conversation's transcript on your computer, keeps a tiny
-  per-message counter in the temp folder, and sends nothing anywhere. It skips slash
+  It runs inside the Claude Code mod, needs nothing installed, and sends nothing anywhere. It skips slash
   commands, tasks from other agents, subagents, fact checks, prompt-improvement requests,
   `/sharpener-off`, conversations where you asked it to stop ("sharpener off" counts only as
   the whole message), and Projects whose memory
-  says "sharpener off" (until it says "sharpener on"). In Claude Code the mod
-  runs it, with nothing to install, and reads the reply as it streams, so text written
-  with a held call still counts. Where the mod doesn't run, `hooks/gate.mjs`
-  does the same check as a PreToolUse hook with Node.js, and stands down when the mod has
-  marked the session (an empty file in the plugin's data folder). Its command ends in `; exit 0`, so without Node.js it does nothing and shows no
-  error. In Projects, hooks get no transcript, so the gate lets calls through there and
-  the rules alone keep the rewrite first.
+  says "sharpener off" (until it says "sharpener on"). It reads the reply as it
+  streams, so text written with a held call still counts. Projects has no mod and its
+  hooks get no transcript, so there the rules alone keep the rewrite first.
 - "sharpener off" and "sharpener on", typed as the whole message, work everywhere with
   nothing to set up: the rules tell Claude to stop or restart the rewrite and to save the
   setting in its memory (project memory in Claude Code Projects), and in Claude Code the

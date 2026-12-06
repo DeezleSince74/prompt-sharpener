@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Checks the hooks: the commands they run, the rules text, and the gate.
+# Checks the hooks: the commands they run and the rules text.
 # No model calls.
 set -u
 here="$(cd "$(dirname "$0")/.." && pwd)"
@@ -12,54 +12,25 @@ check() { if [[ $? -eq 0 ]]; then echo "ok   - $1"; else echo "FAIL - $1"; fail=
 # UserPromptSubmit: `cat` the rules. `cat` works in Bash on macOS, Linux and Git
 # Bash, and in PowerShell on Windows (where `cat` means Get-Content), which is
 # where Claude Code runs hooks when Git Bash is missing.
-# PreToolUse: the gate, a Node script that reads only this session's transcript.
+# PreToolUse, Stop and a second UserPromptSubmit: the Projects stats counter.
 hooks_json="$here/hooks/hooks.json"
 cmds="$(python3 -I -c 'import json,sys
 d=json.load(open(sys.argv[1]))["hooks"]
 for ev,groups in sorted(d.items()):
   for g in groups:
     for h in g["hooks"]: print(ev+"\t"+g.get("matcher","")+"\t"+h["type"]+"\t"+h["command"])' "$hooks_json")"
-expected="$(printf '%s\t%s\t%s\t%s\n' PreToolUse '*' command 'node "${CLAUDE_PLUGIN_ROOT}/hooks/gate.mjs"; exit 0' PreToolUse '*' command 'node "${CLAUDE_PLUGIN_ROOT}/hooks/stats.mjs" tool; exit 0' Stop '' command 'node "${CLAUDE_PLUGIN_ROOT}/hooks/stats.mjs"; exit 0' UserPromptSubmit '' command 'cat "${CLAUDE_PLUGIN_ROOT}/hooks/rules.json"' UserPromptSubmit '' command 'node "${CLAUDE_PLUGIN_ROOT}/hooks/stats.mjs" prompt; exit 0')"
-[[ "$cmds" == "$expected" ]]; check "hooks.json runs exactly five commands: cat the rules, the gate (every tool), and the Projects stats counter (message, tool call, reply end)"
+expected="$(printf '%s\t%s\t%s\t%s\n' PreToolUse '*' command 'node "${CLAUDE_PLUGIN_ROOT}/hooks/stats.mjs" tool; exit 0' Stop '' command 'node "${CLAUDE_PLUGIN_ROOT}/hooks/stats.mjs"; exit 0' UserPromptSubmit '' command 'cat "${CLAUDE_PLUGIN_ROOT}/hooks/rules.json"' UserPromptSubmit '' command 'node "${CLAUDE_PLUGIN_ROOT}/hooks/stats.mjs" prompt; exit 0')"
+[[ "$cmds" == "$expected" ]]; check "hooks.json runs exactly four commands: cat the rules and the Projects stats counter (message, tool call, reply end)"
 ! grep -q '"shell"\|"args"' "$hooks_json"; check "no shell or args override, so both default shells run them"
 
-# The gate sends nothing anywhere: no network, no child processes.
-! grep -Eq "node:(http|https|net|dgram|tls|child_process)|fetch\(" "$here/hooks/gate.mjs" "$here/hooks/stats.mjs"; check "the gate and the stats counter have no network or process calls"
+# The stats counter sends nothing anywhere: no network, no child processes.
+! grep -Eq "node:(http|https|net|dgram|tls|child_process)|fetch\(" "$here/hooks/stats.mjs"; check "the stats counter has no network or process calls"
 if command -v node >/dev/null; then
   node --test "$here/tests/stats.test.mjs" >/dev/null 2>&1; check "the stats counter's own tests pass (node --test tests/stats.test.mjs)"
   out="$(echo '{"prompt":"sharpener stats"}' | env -u CLAUDE_CODE_PROJECTS_SESSION CLAUDE_PLUGIN_ROOT="$here" bash -c 'node "${CLAUDE_PLUGIN_ROOT}/hooks/stats.mjs" prompt; exit 0')"
   [[ $? -eq 0 && -z "$out" ]]; check "outside Projects the stats counter prints nothing"
 fi
 echo '{}' | CLAUDE_PLUGIN_ROOT="$here" PATH=/nonexistent /bin/bash -c 'node "${CLAUDE_PLUGIN_ROOT}/hooks/stats.mjs"; exit 0' 2>/dev/null; check "without Node.js the stats command exits 0 (no hook error shown)"
-if command -v node >/dev/null; then
-  node --test "$here/tests/gate.test.mjs" >/dev/null 2>&1; check "the gate's own tests pass (node --test tests/gate.test.mjs)"
-  echo '{"transcript_path":"/nonexistent"}' | CLAUDE_PLUGIN_ROOT="$here" bash -c 'node "${CLAUDE_PLUGIN_ROOT}/hooks/gate.mjs"; exit 0'; check "the gate command lets a call through when it has nothing to read"
-  t="$(mktemp)"; printf '%s\n' '{"type":"user","uuid":"u1","turnOrigin":"human","message":{"role":"user","content":"plan a launch"}}' >"$t"
-  out="$(printf '{"session_id":"hook-test-%s","prompt_id":"p-%s","transcript_path":"%s","tool_name":"Bash","tool_input":{}}' "$$" "$RANDOM" "$t" | CLAUDE_PLUGIN_ROOT="$here" bash -c 'node "${CLAUDE_PLUGIN_ROOT}/hooks/gate.mjs"; exit 0')"
-  [[ $? -eq 0 && "$out" == *'"permissionDecision":"deny"'* ]]; check "the gate command holds a call with no rewrite yet (deny JSON, exit 0)"
-  rm -f "$t"
-else
-  echo "skip - Node.js isn't installed here"
-fi
-# With no Node.js, the command must still exit 0, so Claude Code shows no hook error.
-echo '{}' | CLAUDE_PLUGIN_ROOT="$here" PATH=/nonexistent /bin/bash -c 'node "${CLAUDE_PLUGIN_ROOT}/hooks/gate.mjs"; exit 0' 2>/dev/null; check "without Node.js the gate command exits 0 (no hook error shown)"
-
-
-# The mod (register.tsx) does the same check inside Claude Code without Node.js.
-# Both copies of the gate's wording and patterns must match.
-python3 -I - "$here/hooks/gate.mjs" "$here/hooks/register.tsx" <<'PY'; check "the mod's gate and gate.mjs use the same message and patterns"
-import re, sys
-def grab(path, names):
-    src = open(path).read()
-    out = []
-    for n in names:
-        m = re.search(r"const " + n + r" =\s*\n?((?:\s*'[^']*'\s*\+?\s*\n?)+|/.*/i?|\d+)\n", src)
-        out.append(re.sub(r"'\s*\+\s*'", "", " ".join(m.group(1).split())) if m else None)
-    return out
-a = grab(sys.argv[1], ["HOLD_MESSAGE", "SHOWN", "STOP", "START", "NO_REWRITE_ASK", "MAX_HOLDS", "SWITCH", "SWITCH_MAX_CHARS"])
-b = grab(sys.argv[2], ["GATE_HOLD", "GATE_SHOWN", "GATE_STOP", "GATE_START", "GATE_NO_REWRITE_ASK", "GATE_MAX_HOLDS", "GATE_SWITCH", "GATE_SWITCH_MAX_CHARS"])
-sys.exit(0 if None not in a and a == b else 1)
-PY
 
 # Plain printable ASCII only, so no shell or Windows code page can garble it.
 [[ -s "$rules" ]] && ! LC_ALL=C grep -q '[^ -~]' "$rules"; check "rules.txt is plain ASCII text"

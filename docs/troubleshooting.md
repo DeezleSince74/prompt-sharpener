@@ -25,7 +25,7 @@ works. For an on/off switch and counts, see
 
 ### A tool call says "Prompt Sharpener: not yet"
 
-That's the gate doing its job. Claude started working on your message before showing
+That's the gate doing its job (Claude Code only). Claude started working on your message before showing
 the rewrite, so the gate held that step and asked Claude to write the rewrite first.
 Claude then carries on by itself. It holds at most three rounds per message. If you'd
 rather not see rewrites in this conversation, ask Claude to stop showing them, or run

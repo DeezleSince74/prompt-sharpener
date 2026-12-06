@@ -124,10 +124,9 @@ fix and offer to make it.
   run and suggest starting a new session; a version before 2.0.0, or an organization
   that allows only its own hooks, also stops it.
 - **Gate.** The gate keeps the rewrite first by holding a tool call that comes before
-  it (a held call says "Prompt Sharpener: not yet"). In Claude Code the mod runs it, with
-  nothing to install. In Claude Code Projects it needs Node.js; if you can run commands
-  there, run `node --version`. Without Node.js the rewrite still works, it just isn't
-  enforced there.
+  it (a held call says "Prompt Sharpener: not yet"). It runs inside the Claude Code mod, with
+  nothing to install. Claude Code Projects has no mod, so there the rules alone keep the
+  rewrite first, and there's nothing to check.
 - **Every-message line.** In Cowork or Claude chat, ask the person whether they added
   the line. In Claude Code it isn't needed.
 - **Another rewrite plugin.** Look for a second skill, hook or standing instruction that

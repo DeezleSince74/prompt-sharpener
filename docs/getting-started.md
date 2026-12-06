@@ -6,7 +6,7 @@
 | --- | --- |
 | Claude Code | In the terminal, the desktop app's Code tab, or an editor extension. |
 | Your computer | macOS, Linux or Windows. |
-| Node.js | Not needed in Claude Code. Only Claude Code Projects uses it, for the gate that keeps the rewrite first. |
+| Node.js | Not needed in Claude Code. Claude Code Projects uses it for the "sharpener stats" counter; the cloud sandbox has it. |
 | Search tools | Optional. Fact-checking uses whatever web search or fetch tools your session already has. |
 | An account | None. The plugin has no server and needs no sign-in. |
 

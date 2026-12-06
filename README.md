@@ -137,7 +137,7 @@ The install summary tells you if it's active now or if you need to run `/reload-
 | `skills/prompt-sharpener/SKILL.md` | The full method: when to rewrite (an ordered list of cases), how to find what you really want, when to ask instead of guess, rewrite techniques, and how to ground facts quietly. |
 | `skills/prompt-sharpener/references/` | Longer guides: general prompting techniques, coding prompts, and the grounding checklist with the verify-mode report. |
 | `hooks/hooks.json`, `hooks/rules.txt` | The rules hook. On every message you send, it runs one command, `cat`, to print `rules.json` (the directions in `rules.txt`, built by `scripts/build-rules.mjs`): the plugin's two directions in a few short paragraphs. Claude reads them before it replies. |
-| `hooks/gate.mjs`, `hooks/register.tsx` | The gate. In Claude Code the mod runs it, with nothing to install; elsewhere, such as Claude Code Projects, `gate.mjs` runs it with Node.js. Before Claude's first tool calls on each message, it checks the conversation for the rewrite or label. If it's missing, it holds that round of calls and tells Claude to write it first (at most three rounds per message). This keeps the rewrite first even when other instructions, such as long project instructions, pull Claude straight into tool calls. |
+| `hooks/register.tsx` | The gate (Claude Code only, inside the mod). Before Claude's first tool calls on each message, it checks the conversation for the rewrite or label. If it's missing, it holds that round of calls and tells Claude to write it first (at most three rounds per message). This keeps the rewrite first even when other instructions, such as long project instructions, pull Claude straight into tool calls. |
 | `hooks/register.tsx` | The Claude Code mod: a **Prompt Sharpener** side pane (latest rewrite, Copy, assumptions you press to correct, this session's rewrites, counts kept on your computer), a status row above the message box that opens the pane, `/sharpener`, `/sharpener-off` and `/sharpener-on`, no rewrite on slash commands, and a right-click **Sharpen this as a prompt** row in the desktop app. It sends the directions once per session instead of with every message; set the `rulesMode` option to `every` for the old way. |
 | `skills/help/SKILL.md` | Help for using the plugin: the three ways to use it, how to turn on every-message mode, a quick setup check, and best practices. It runs only when you ask for it. |
 
@@ -145,12 +145,10 @@ The rules hook's one command, `cat`, works in Bash on macOS and Linux and in Pow
 on Windows, so it runs everywhere with nothing to install. It prints the same file every
 time and never goes online.
 
-In Claude Code the gate runs inside the mod, so it needs nothing installed. Where the mod
-doesn't run (Claude Code Projects), `gate.mjs` does the same check with Node.js: it reads
-only the current conversation's transcript file and keeps a tiny per-message counter in
-the temp folder. If Node.js is missing there, that copy of the gate just doesn't run.
-Neither copy goes online.
-`tests/test-hook.sh` and `tests/gate.test.mjs` check all of this.
+The gate runs inside the mod, so it needs nothing installed and never goes online. In
+Claude Code Projects there's no mod, and hooks can't see the conversation, so there the
+rules alone keep the rewrite first.
+`tests/test-hook.sh` and `tests/mod.test.tsx` check all of this.
 
 Fact-checking uses whatever search or fetch tools your session has. With none, Claude
 still answers but marks the facts it couldn't check as unverified.

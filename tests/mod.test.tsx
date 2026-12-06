@@ -286,20 +286,6 @@ test('gate: stands down for slash commands, off, and a stop request', async ($, 
   expect((await $.tool.call({ tool: 'Bash', command: 'ls' } as any)).deny).toBeUndefined()
 })
 
-test('gate: the Node.js gate stands down while the mod runs', async ($, on) => {
-  engine(on)
-  on('session.messages', () => ({ value: [{ role: 'assistant', text: '**Sharpened prompt** ok', toolUses: [] }] }))
-  on('classic.PreToolUse', (_: unknown, e: any) =>
-    e.tool === 'Bash' ? { deny: 'Prompt Sharpener: not yet. The user typed a request...' } : { deny: 'another plugin says no' })
-  on('tool.call', () => ({ result: 'ok', text: 'ok' }))
-  await $.prompt.submit({ ...TYPED, text: 'plan a launch' })
-  const ours = await $.tool.call({ tool: 'Bash', command: 'ls' } as any)
-  expect(ours.deny).toBeUndefined()
-  expect((ours as any).isError).toBeUndefined()
-  const theirs = await $.tool.call({ tool: 'Read', file_path: '/x' } as any)
-  expect((theirs as any).isError ?? theirs.deny !== undefined).toBe(true)
-})
-
 test('typing "sharpener off" or "sharpener on" flips the stored switch too', async ($, on) => {
   const { store } = engine(on)
   on('ui.toast', () => ({ value: undefined }))
@@ -334,17 +320,3 @@ test('gate: sees text that streamed with a held call, though the transcript neve
   expect((await $.tool.call({ tool: 'Bash', command: 'ls' } as any)).deny).toBeUndefined()
 })
 
-test('gate: marks the session so the Node.js gate stands down', async ($, on) => {
-  engine(on)
-  const written: string[] = []
-  on('process.hookEnv', () => ({ value: { CLAUDE_PLUGIN_DATA: '/data/ps', CLAUDE_CODE_SESSION_ID: 'sess-1' } }))
-  on('fs.write', (_: unknown, e: any) => { written.push(e.path); return { value: undefined } })
-  on('fs.list', () => ({ value: [] }))
-  on('command.register', () => ({ value: undefined }))
-  on('ui.status', () => ({ value: undefined }))
-  on('ui.open', () => ({ value: { isPlaced: false } }))
-  on('ui.toast', () => ({ value: undefined }))
-  on('session.start', (_: unknown, e: any) => ({ cwd: e.cwd }))
-  await $.session.start({ cwd: '/work' } as any)
-  expect(written).toContain('/data/ps/mod-gate/sess-1')
-})
