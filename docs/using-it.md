@@ -17,22 +17,12 @@ up. The plugin's hook adds its directions each time you send a message.
 **Claude Code Projects** (web, desktop, mobile): every message in the project
 conversation, with nothing to set up. A reply that only starts a thread still opens with
 the rewrite or label, and the thread starts from the sharpened prompt without rewriting
-it again. The side pane, the row above the message box and the `/sharpener` commands
-don't appear in Projects.
+it again.
 
-"sharpener off" and "sharpener on", typed as the whole message, turn the rewrite off or
-on, with nothing to set up. Claude saves the setting in project memory, so later
-conversations in the project keep it.
-
-"sharpener stats", typed as the whole message, shows how many full rewrites,
-one-line labels and replies without a rewrite this project has had. The plugin sorts
-each reply itself, and Claude saves one line per conversation (counts and a
-conversation id, never what you typed) in `prompt-sharpener.md` in project memory.
-Each save replaces that conversation's line, so the totals stay exact. "Replies without a rewrite"
-counts replies while the sharpener is off; the switch and stats messages aren't counted. The first time, Claude asks your time zone, so the "Counted
-since" date matches your calendar.
-Project memory is kept with the project on Anthropic's side, unlike the Claude Code
-counts, which stay on your computer.
+`/sharpener-off` and `/sharpener-on` turn the rewrite off or on everywhere, with nothing
+to set up. They are the only switch: typing "stop" or "sharpener off" doesn't change it.
+In Claude Code the setting is remembered on your computer. In Projects, Claude saves it
+in project memory, so later conversations in the project keep it.
 
 **Cowork and Claude chat** (web, desktop, mobile): Claude uses it on its own for most
 requests, including clear ones, and for the rest of the conversation once it has
@@ -70,7 +60,7 @@ line, a quick check of your setup, and best practices. Add a question after it, 
 The setup check looks only at what your session lets Claude see, and says which checks
 it ran. It never changes a file; if something needs fixing, it shows the fix and asks.
 
-Claude also mentions the help command when you ask how the plugin works, when you ask it
+Claude also mentions the help command when you ask how the plugin works, when you ask how
 to stop showing the rewrite, or when the rewrite seems to confuse you. It doesn't add the
 tip to ordinary replies.
 

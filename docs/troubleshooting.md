@@ -15,21 +15,14 @@ Claude chat). Its setup check covers the most common causes below.
   [Using it](using-it.md#every-message) to have it run on every message.
 - Start a new session. Running sessions keep the plugins they started with.
 - Run `/plugin` and check that Prompt Sharpener is enabled.
-- Check that you didn't ask Claude to stop the rewrite earlier in this conversation.
-
-### In a Claude Code Project, there's no side pane or `/sharpener` command
-
-That's expected: Projects doesn't show plugin panes or commands. The rewrite still
-works. For an on/off switch and counts, see
-[Using it](using-it.md#where-it-runs).
+- Check that you didn't send `/sharpener-off` earlier. Send `/sharpener-on` to bring it back.
 
 ### A tool call says "Prompt Sharpener: not yet"
 
 That's the gate doing its job (Claude Code only). Claude started working on your message before showing
 the rewrite, so the gate held that step and asked Claude to write the rewrite first.
 Claude then carries on by itself. It holds at most three rounds per message. If you'd
-rather not see rewrites in this conversation, ask Claude to stop showing them, or run
-`/sharpener-off`; the gate stands down too.
+rather not see rewrites, send `/sharpener-off`; the gate stands down too.
 
 ### I asked for a better prompt, and Claude ran it instead
 
@@ -44,7 +37,7 @@ facts instead of flagging them.
 ### The rewrite feels like too much for quick questions
 
 For a short request, the rewrite is a single quoted line, such as **Prompt Sharpener: Already sharp.** If you'd rather
-not see it at all for a while, ask Claude to stop showing it for this conversation.
+not see it at all for a while, send `/sharpener-off`, and `/sharpener-on` when you want it back.
 
 ### Another plugin also asks for a rewrite
 

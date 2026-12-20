@@ -66,15 +66,10 @@ The label rotates among *Already sharp*, *No edits needed*, *Sharp as written* a
 - **Fact-check something on purpose:** "Verify this: …" or "Is this still current?"
   You get a short report for each claim: verified or not, what the source says, the
   link, and the date checked.
-- **Turn the rewrite off for one conversation:** ask Claude to stop showing the
-  rewrite. Fact-checking keeps running.
-- **Use the side pane (Claude Code):** the **Prompt Sharpener** pane opens by itself
-  when a session starts. It shows the latest rewrite with a Copy button, and each guess
-  as a button you press to correct it. Closed it? Click the "Sharpener: …" row just
-  above the message box, or type `/sharpener`.
-- **Pause the rewrites (Claude Code):** `/sharpener-off` stops them on this computer,
-  even in new sessions, and `/sharpener-on` turns them back on. Fact-checking keeps
-  running either way.
+- **Pause the rewrites:** `/sharpener-off` stops them and `/sharpener-on` turns them
+  back on. These two slash commands are the only switch. In Claude Code the setting is
+  remembered on this computer, even in new sessions; in Claude Code Projects Claude saves
+  it in project memory. Fact-checking keeps running either way.
 - **Sharpen any text (Claude desktop app):** select text, right-click, and pick
   **Sharpen this as a prompt**.
 - **Get help:** type `/prompt-sharpener:help` in Claude Code, or ask for "Prompt
@@ -91,9 +86,7 @@ set up.
 
 **Claude Code Projects** (web, desktop, mobile): every message in the project
 conversation, and threads start from the sharpened prompt without rewriting it again.
-Type "sharpener off" or "sharpener on" to switch it, with nothing to set up. The side
-pane and `/sharpener` commands don't appear there; for counts, paste the short block from
-`/prompt-sharpener:help` into your project instructions.
+`/sharpener-off` and `/sharpener-on` switch it, with nothing to set up.
 
 **Cowork and Claude chat** (web, desktop, mobile): Claude uses it on its own for most
 requests, and keeps using it for the rest of a conversation once it starts. On a message
@@ -138,7 +131,7 @@ The install summary tells you if it's active now or if you need to run `/reload-
 | `skills/prompt-sharpener/references/` | Longer guides: general prompting techniques, coding prompts, and the grounding checklist with the verify-mode report. |
 | `hooks/hooks.json`, `hooks/rules.txt` | The rules hook. On every message you send, it runs one command, `cat`, to print `rules.json` (the directions in `rules.txt`, built by `scripts/build-rules.mjs`): the plugin's two directions in a few short paragraphs. Claude reads them before it replies. |
 | `hooks/register.tsx` | The gate (Claude Code only, inside the mod). Before Claude's first tool calls on each message, it checks the conversation for the rewrite or label. If it's missing, it holds that round of calls and tells Claude to write it first (at most three rounds per message). This keeps the rewrite first even when other instructions, such as long project instructions, pull Claude straight into tool calls. |
-| `hooks/register.tsx` | The Claude Code mod: a **Prompt Sharpener** side pane (latest rewrite, Copy, assumptions you press to correct, this session's rewrites, counts kept on your computer), a status row above the message box that opens the pane, `/sharpener`, `/sharpener-off` and `/sharpener-on`, no rewrite on slash commands, and a right-click **Sharpen this as a prompt** row in the desktop app. It sends the directions once per session instead of with every message; set the `rulesMode` option to `every` for the old way. |
+| `hooks/register.tsx` | The Claude Code mod: `/sharpener-off` and `/sharpener-on`, no rewrite on slash commands, and a right-click **Sharpen this as a prompt** row in the desktop app. It sends the directions once per session instead of with every message; set the `rulesMode` option to `every` for the old way. |
 | `skills/help/SKILL.md` | Help for using the plugin: the three ways to use it, how to turn on every-message mode, a quick setup check, and best practices. It runs only when you ask for it. |
 
 The rules hook's one command, `cat`, works in Bash on macOS and Linux and in PowerShell

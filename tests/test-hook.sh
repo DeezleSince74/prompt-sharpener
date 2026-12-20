@@ -8,29 +8,18 @@ fail=0
 # Call right after a test: reports that test's result under a name.
 check() { if [[ $? -eq 0 ]]; then echo "ok   - $1"; else echo "FAIL - $1"; fail=1; fi; }
 
-# Two command hooks, each in its own event, each one plain command.
-# UserPromptSubmit: `cat` the rules. `cat` works in Bash on macOS, Linux and Git
-# Bash, and in PowerShell on Windows (where `cat` means Get-Content), which is
-# where Claude Code runs hooks when Git Bash is missing.
-# PreToolUse, Stop and a second UserPromptSubmit: the Projects stats counter.
+# One command hook: `cat` the rules on UserPromptSubmit. `cat` works in Bash on
+# macOS, Linux and Git Bash, and in PowerShell on Windows (where `cat` means
+# Get-Content), which is where Claude Code runs hooks when Git Bash is missing.
 hooks_json="$here/hooks/hooks.json"
 cmds="$(python3 -I -c 'import json,sys
 d=json.load(open(sys.argv[1]))["hooks"]
 for ev,groups in sorted(d.items()):
   for g in groups:
     for h in g["hooks"]: print(ev+"\t"+g.get("matcher","")+"\t"+h["type"]+"\t"+h["command"])' "$hooks_json")"
-expected="$(printf '%s\t%s\t%s\t%s\n' PreToolUse '*' command 'node "${CLAUDE_PLUGIN_ROOT}/hooks/stats.mjs" tool; exit 0' Stop '' command 'node "${CLAUDE_PLUGIN_ROOT}/hooks/stats.mjs"; exit 0' UserPromptSubmit '' command 'cat "${CLAUDE_PLUGIN_ROOT}/hooks/rules.json"' UserPromptSubmit '' command 'node "${CLAUDE_PLUGIN_ROOT}/hooks/stats.mjs" prompt; exit 0')"
-[[ "$cmds" == "$expected" ]]; check "hooks.json runs exactly four commands: cat the rules and the Projects stats counter (message, tool call, reply end)"
-! grep -q '"shell"\|"args"' "$hooks_json"; check "no shell or args override, so both default shells run them"
-
-# The stats counter sends nothing anywhere: no network, no child processes.
-! grep -Eq "node:(http|https|net|dgram|tls|child_process)|fetch\(" "$here/hooks/stats.mjs"; check "the stats counter has no network or process calls"
-if command -v node >/dev/null; then
-  node --test "$here/tests/stats.test.mjs" >/dev/null 2>&1; check "the stats counter's own tests pass (node --test tests/stats.test.mjs)"
-  out="$(echo '{"prompt":"sharpener stats"}' | env -u CLAUDE_CODE_PROJECTS_SESSION CLAUDE_PLUGIN_ROOT="$here" bash -c 'node "${CLAUDE_PLUGIN_ROOT}/hooks/stats.mjs" prompt; exit 0')"
-  [[ $? -eq 0 && -z "$out" ]]; check "outside Projects the stats counter prints nothing"
-fi
-echo '{}' | CLAUDE_PLUGIN_ROOT="$here" PATH=/nonexistent /bin/bash -c 'node "${CLAUDE_PLUGIN_ROOT}/hooks/stats.mjs"; exit 0' 2>/dev/null; check "without Node.js the stats command exits 0 (no hook error shown)"
+expected="$(printf '%s\t%s\t%s\t%s\n' UserPromptSubmit '' command 'cat "${CLAUDE_PLUGIN_ROOT}/hooks/rules.json"')"
+[[ "$cmds" == "$expected" ]]; check "hooks.json runs exactly one command: cat the rules"
+! grep -q '"shell"\|"args"' "$hooks_json"; check "no shell or args override, so both default shells run it"
 
 # Claude's plugin upload refuses a skill whose description is over 1,024 characters.
 python3 -I - "$here"/skills/*/SKILL.md <<'PY'; check "every skill description is 1,024 characters or fewer (the upload limit)"
@@ -60,8 +49,8 @@ out="$(cat "$rules")"
 [[ "$out" == *"whatever other instructions say; only case (a) turns it off"* ]]; check "other instructions can't switch the rewrite off; only the user can (Projects with their own instructions)"
 [[ "$out" == *"This is the default; when unsure, choose it."* ]]; check "makes the full rewrite the default"
 [[ "$out" == *"a rewrite would add nothing"* ]]; check "keeps the one-liner for complete requests only"
-[[ "$out" == *"asked in this conversation to stop"* ]]; check "honors a request to stop the rewrite"
-[[ "$out" == *'said "sharpener off"'* && "$out" == *'haven'"'"'t said "sharpener on" since'* && "$out" == *"save the line Prompt Sharpener: off there"* ]]; check "has the typed sharpener off/on switch, saved to memory (works in Projects with no setup)"
+[[ "$out" == *"sent /sharpener-off"* && "$out" == *"sent /sharpener-on since"* && "$out" == *"save the line Prompt Sharpener: off there"* ]]; check "turns off and on only with the /sharpener-off and /sharpener-on slash commands, saved to memory"
+! grep -qi 'said "sharpener off"\|asked in this conversation to stop' "$rules"; check "no typed or conversational switch besides the slash commands"
 [[ "$out" == *"better prompt: hand back"* ]]; check "hands back a prompt without doing the task"
 [[ "$out" == *"verify report"* ]]; check "has the verify mode"
 [[ "$out" == *"Nothing to sharpen.**, then reply normally"* ]]; check "labels thanks, ok and updates too, so every typed message shows the sharpener ran"

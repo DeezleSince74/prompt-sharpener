@@ -12,7 +12,7 @@ only job is to print some of that text.
 | Help | `skills/help/SKILL.md` | Help for using the plugin: the three ways to use it, how to turn on every-message mode, a quick setup check, and best practices. It runs only when you ask for it. Claude never starts it on its own, so it doesn't compete with the main skill. |
 | The rules hook | `hooks/hooks.json`, `hooks/rules.txt` | In Claude Code, a hook is a command that runs at a set moment. This one runs each time you send a message. Its command, `cat`, prints `rules.json`, which holds the plugin's two directions from `rules.txt`, so Claude reads them before every reply. |
 | The gate (Claude Code only) | `hooks/register.tsx` | Part of the mod. A check that runs right before Claude uses a tool. If Claude is about to start work on your message without showing the rewrite or label first, the gate holds that step and tells Claude to write it. Claude writes it, then carries on. It holds at most three rounds per message, so it can't get stuck. |
-| The mod (Claude Code only) | `hooks/register.tsx` | A mod is code that runs inside Claude Code itself. This one adds the **Prompt Sharpener** side pane, a status row above the message box, `/sharpener-off` and `/sharpener-on`, and the right-click **Sharpen this as a prompt** row, and sends the directions once per session. |
+| The mod (Claude Code only) | `hooks/register.tsx` | A mod is code that runs inside Claude Code itself. This one adds `/sharpener-off` and `/sharpener-on`, the gate, and the right-click **Sharpen this as a prompt** row, and sends the directions once per session. |
 | References | `skills/prompt-sharpener/references/` | Longer guides the skill reads when needed: `techniques.md` (prompting techniques), `coding-prompts.md` (coding prompts), and `grounding.md` (the fact-checking checklist and the verify report format). |
 
 ## How Claude decides to use it
@@ -25,7 +25,7 @@ what to do in order, below.
 It reads the full skill only when the description fits your message. Prompt Sharpener's
 description asks to be used on every request, and lists what to do in order:
 
-1. You asked to stop showing the rewrite: just do the work.
+1. You sent `/sharpener-off` (until `/sharpener-on`): just do the work.
 2. You asked for a better prompt: hand it back and stop.
 3. You asked to verify something: a claim-by-claim report.
 4. Your request leaves anything to fill in, which is most requests: the full rewrite and an Assumptions line, then the work.

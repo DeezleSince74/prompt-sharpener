@@ -40,21 +40,17 @@ It works the same way in Claude Code, Cowork and Claude chat.
 
 To be sure it runs on one message, start that message with "Sharpen this first:".
 
-## In Claude Code: the side pane and commands
+## Turning it off and on
 
-Claude Code (2.0.0 and later) adds a few controls you can use without typing a request:
+Two slash commands are the only switch. Typing "stop" or "sharpener off" doesn't turn it off.
 
-| Control | What it does |
+| Command | What it does |
 | --- | --- |
-| **Prompt Sharpener pane** | Opens by itself when a session starts. Shows the latest rewrite with a Copy button, the guesses as buttons you press to correct one, this session's rewrites, and counts kept only on your computer. |
-| `/sharpener` | Opens the pane again after you close it. |
-| `/sharpener-off` | Stops the rewrites. Fact-checking keeps running. The row above the message box says "Sharpener is resting". Remembered on this computer, so new sessions start off too. |
-| `/sharpener-on` | Turns the rewrites back on. The pane's **Turn off / Turn on** button does the same. |
-| Right-click, **Sharpen this as a prompt** | In the desktop app, select text, right-click, and pick this row to get a better prompt for that text. |
+| `/sharpener-off` | Stops the rewrites. Fact-checking keeps running. In Claude Code it's remembered on this computer, so new sessions start off too. In Claude Code Projects, Claude saves the setting in project memory. |
+| `/sharpener-on` | Turns the rewrites back on. |
 
-A slim row just above the message box says, in a playful line, what happened on the last
-reply (for example "Sharpener honed it · 3 guesses" or "Sharpener: Already sharp."),
-then "Click to see the stats." Click it to open the pane.
+In the Claude Code desktop app you can also select text, right-click, and pick
+**Sharpen this as a prompt** to get a better prompt for that text.
 
 ## In Claude Code Projects
 
@@ -64,24 +60,9 @@ In a Claude Code Project (web, desktop and mobile), it works with nothing to set
   reply that only starts a thread.
 - **Threads** start from the sharpened prompt, assumptions included, and don't show a
   second rewrite.
-
-- **"sharpener off" and "sharpener on"**, typed as the whole message, turn the rewrite
-  off or on. Claude saves the setting in project memory, so it holds in later
-  conversations too.
-
-- **"sharpener stats"**, typed as the whole message, shows how many full rewrites,
-  one-line labels and replies without a rewrite this project has had. The plugin sorts
-  each reply itself, and Claude saves one line per conversation (counts and a
-  conversation id, never what you typed) in `prompt-sharpener.md` in project memory.
-  Each save replaces that conversation's line, so the totals stay exact. "Replies without a rewrite"
-  counts replies while the sharpener is off; the switch and stats messages aren't counted. The first time, Claude asks your time zone, so the "Counted
-  since" date matches your calendar.
-
-The side pane, the row above the message box and the `/sharpener` commands don't appear
-in Projects. Project memory is kept with the project on Anthropic's side, unlike the
-Claude Code counts, which stay on your computer. Claude saves
-the off switch itself; if a new conversation still shows rewrites, say "sharpener off"
-again.
+- **`/sharpener-off` and `/sharpener-on`** work there too. Claude saves the setting in
+  project memory, so it holds in later conversations. If a new conversation still shows
+  rewrites, send `/sharpener-off` again.
 
 ## Every message
 
@@ -99,7 +80,7 @@ Use the prompt-sharpener skill on every request: show my request rewritten as a 
 | Cowork | Settings → Cowork → Global instructions, in the Claude desktop app. |
 | Claude chat | Your personal preferences in Settings, or a project's instructions. |
 
-To stop, delete the line. For one conversation, ask Claude to stop showing the rewrite.
+To stop, delete the line, or send `/sharpener-off`.
 In Claude Code, a line left in `CLAUDE.md` from an earlier version does no harm, but it
 isn't needed.
 
@@ -115,9 +96,9 @@ fix and offer to make it.
   hook ran: the full rules, which start "Prompt Sharpener plugin, added on the user's
   behalf"; the short reminder on each message, which starts "Prompt Sharpener: apply the
   Prompt Sharpener rules"; or the note that starts "Prompt Sharpener is turned off" (the
-  person ran `/sharpener-off`). With the side pane installed, the full rules sit in the
+  person ran `/sharpener-off`). With the Claude Code mod running, the full rules sit in the
   system prompt once, under "Prompt Sharpener rules", and each message carries only the
-  reminder. In Claude Code Projects the side pane doesn't run, so the full rules on
+  reminder. In Claude Code Projects the mod doesn't run, so the full rules on
   every message is normal there. If you find any of these, say the hook is working (and, for the off note,
   that rewrites are off until `/sharpener-on`). If you find none, say the hook didn't
   run and suggest starting a new session; a version before 2.0.0, or an organization

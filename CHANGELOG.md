@@ -4,15 +4,9 @@
 
 - A clear request now gets a branded one-line label instead of "Taking this as:". It
   rotates among **Prompt Sharpener: Already sharp.**, **No edits needed.**, **Sharp as
-  written.** and **Nothing to sharpen.** The side pane still reads older replies.
+  written.** and **Nothing to sharpen.**
 - New in Claude Code: a mod (`hooks/register.tsx`) that adds
-  - a **Prompt Sharpener** side pane with the latest rewrite, **Copy prompt**, **Put in
-    message box**, assumptions you press to correct, and this session's rewrites;
-  - counts kept on your computer only, shown in the pane, with **Clear counts**;
-  - a quiet, playful status row above the message box, such as "✦ Sharpener honed it ·
-    3 guesses · Click to see the stats. →", with the hint drawn as a link that opens the pane;
-  - `/sharpener` (open the pane), `/sharpener-off` and `/sharpener-on`, remembered on
-    your computer;
+  - `/sharpener-off` and `/sharpener-on`, remembered on your computer;
   - no rewrite on slash commands;
   - a right-click **Sharpen this as a prompt** row for selected text in the desktop app.
 - In Claude Code the directions now go in the system prompt once per session, with a
@@ -22,36 +16,30 @@
   built from `hooks/rules.txt` by `scripts/build-rules.mjs`. Still one `cat` command.
 - Works in Claude Code Projects: a reply that only starts a thread or task still opens
   with the rewrite or label, and a task another agent hands over is done as given, with
-  no second rewrite. The help and docs add a short project-instructions block for
-  "sharpener off", "sharpener on" and "sharpener stats". In Projects the plugin sorts
-  each reply itself (full rewrite, one-line label, or reply without a rewrite) from the
-  hook inputs, since hooks there get no transcript, and Claude saves one line of counts
-  per conversation in project memory, so totals are exact; the stats reply opens with
-  "Prompt Sharpener: Stats." and shows the start date in your time zone.
+  no second rewrite.
 - New gate: if Claude is about to
   use a tool on a typed message before showing the rewrite or label, the gate holds that
   round of calls and tells Claude to write it first. At most three rounds per message.
   It runs inside the Claude Code mod, needs nothing installed, and sends nothing anywhere. It skips slash
   commands, tasks from other agents, subagents, fact checks, prompt-improvement requests,
-  `/sharpener-off`, conversations where you asked it to stop ("sharpener off" counts only as
-  the whole message), and Projects whose memory
-  says "sharpener off" (until it says "sharpener on"). It reads the reply as it
+  and `/sharpener-off`. It reads the reply as it
   streams, so text written with a held call still counts. Projects has no mod and its
   hooks get no transcript, so there the rules alone keep the rewrite first.
 - Every typed message now gets a rewrite or a label. A message that isn't a request
   (thanks, ok, a status update, an answer to a question) opens with
   "Prompt Sharpener: Nothing to sharpen." and then a normal reply, so you can always see
   the sharpener ran and the gate never holds a call over a thank-you.
-- "sharpener off" and "sharpener on", typed as the whole message, work everywhere with
-  nothing to set up: the rules tell Claude to stop or restart the rewrite and to save the
-  setting in its memory (project memory in Claude Code Projects), and in Claude Code the
-  mod treats them like `/sharpener-off` and `/sharpener-on`. The pasted Projects block is
-  now only for counts.
+- `/sharpener-off` and `/sharpener-on` are the only switch, everywhere. Typed words such
+  as "stop" or "sharpener off" don't change it. In Claude Code Projects, where the mod
+  doesn't run, the rules tell Claude to save the setting in project memory.
+- The plugin counts nothing and has no side pane. (Earlier 2.0.0 builds had a pane, a
+  status row above the message box, `/sharpener`, on-device counts and a Projects stats
+  counter, `hooks/stats.mjs`. All were removed before release.)
 - The rewrite now comes first whatever project instructions, `CLAUDE.md` or memory say;
-  only asking Claude to stop turns it off. In Projects it goes at the top of the first
+  only `/sharpener-off` turns it off. In Projects it goes at the top of the first
   message Claude posts, since its other reply text is hidden there.
-- `/prompt-sharpener:help` and the README now explain the side pane and the
-  `/sharpener` commands, and the help's setup check accepts the one-line reminder as a
+- `/prompt-sharpener:help` and the README now explain `/sharpener-off` and
+  `/sharpener-on`, and the help's setup check accepts the one-line reminder as a
   sign the hook is working.
 
 - The hook is back. In Claude Code, each time you send a message, it prints

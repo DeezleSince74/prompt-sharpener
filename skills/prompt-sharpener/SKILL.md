@@ -1,6 +1,6 @@
 ---
 name: prompt-sharpener
-description: "Use on every request, including ones that look clear, and keep applying it to every later message in the conversation. Rewrites the request into a clear, complete prompt, shows it first with one line of assumptions, then does the work; quietly checks outside facts (versions, prices, commands, limits) against current sources before stating them. Priority, first match wins: (1) asked to stop showing the rewrite: just do the work; (2) asked to improve, sharpen, rewrite or fix a prompt: return the better prompt and stop; (3) asked to verify a claim (\"verify this\", \"is this current\", \"check the docs\"): verify report; (4) anything left to fill in (audience, format, length, scope, detail), the default: full rewrite, then the work; (5) already complete, so a rewrite would add nothing: one branded \"Prompt Sharpener: Already sharp.\" line (or a sibling label), then the work; (6) not a request (thanks, ok, an update): the \"Nothing to sharpen.\" label line, then reply normally."
+description: "Use on every request, including ones that look clear, and keep applying it to every later message in the conversation. Rewrites the request into a clear, complete prompt, shows it first with one line of assumptions, then does the work; quietly checks outside facts (versions, prices, commands, limits) against current sources before stating them. Priority, first match wins: (1) switched off with /sharpener-off (until /sharpener-on): just do the work; (2) asked to improve, sharpen, rewrite or fix a prompt: return the better prompt and stop; (3) asked to verify a claim (\"verify this\", \"is this current\", \"check the docs\"): verify report; (4) anything left to fill in (audience, format, length, scope, detail), the default: full rewrite, then the work; (5) already complete, so a rewrite would add nothing: one branded \"Prompt Sharpener: Already sharp.\" line (or a sibling label), then the work; (6) not a request (thanks, ok, an update): the \"Nothing to sharpen.\" label line, then reply normally."
 ---
 
 # Prompt Sharpener
@@ -60,8 +60,10 @@ only the one-line branded form, such as "Prompt Sharpener: Already sharp.".
 Check these in order and use the first one that matches. They apply whether a
 standing rule loaded the skill or Claude loaded it on its own.
 
-1. **The person asked to stop showing the rewrite** in this conversation. Do
-   the work with no rewrite block. Grounding keeps running.
+1. **The person sent `/sharpener-off`**, or your memory says sharpener off,
+   and they haven't sent `/sharpener-on` since. Do the work with no rewrite
+   block. Grounding keeps running. Only these two slash commands switch the
+   rewrite; a typed "stop" or "sharpener off" is an ordinary message.
 2. **The person asked for the prompt itself** ("improve this prompt", "just
    rewrite it", "give me a better prompt for…"). Standalone mode: the
    sharpened prompt and the rationale, then stop.
@@ -87,7 +89,7 @@ standing rule loaded the skill or Claude loaded it on its own.
 
 | Message | Rule | The reply opens with |
 | --- | --- | --- |
-| `stop showing the rewrite, then fix the typo in README` | 1 | The fix, with no rewrite |
+| `fix the typo in README`, after `/sharpener-off` | 1 | The fix, with no rewrite |
 | `Improve this prompt: summarize this article` | 2 | A better prompt and what changed; then stop |
 | `verify this: Python 3.8 still gets security fixes` | 3 | A claim-by-claim report |
 | `write a blog post about dogs` | 4 | A rewrite block and an Assumptions line |
@@ -100,14 +102,14 @@ person always beats your own read of the request.
 **Point to help only when it helps.** Add one line, "For tips and setup, type
 `/prompt-sharpener:help`." (in Cowork or Claude chat: "ask for Prompt
 Sharpener help"), in three cases only: the person asks how this plugin works or
-how to use it; the person asks to stop showing the rewrite (rule 1); or the
+how to use it; the person asks how to stop showing the rewrite; or the
 person seems confused by the rewrite block. Never add it to an ordinary reply.
 When the person runs the help command itself, its own instructions apply: no
 rewrite block for that reply.
 
 **Keep going for the rest of the conversation.** Once this skill has loaded,
 apply the order above to every later message in the same conversation, not
-only the one that loaded it, until the person asks you to stop. This is what
+only the one that loaded it, until the person sends `/sharpener-off`. This is what
 lets the plugin run on every message where its hook can't.
 
 ## The workflow
@@ -373,8 +375,8 @@ Do not use inline mode when the person explicitly asked for the prompt itself
 — hand it back in standalone form. Do not skip the rewrite because the
 request looks simple; the rewrite is where the assumptions surface.
 
-If the person asks to turn the rewrite off for this conversation, stop showing
-it from then on. Grounding continues; it is invisible anyway.
+If the person sends `/sharpener-off`, stop showing the rewrite until they send
+`/sharpener-on`. Grounding continues; it is invisible anyway.
 
 ## Behind-the-scenes grounding
 
