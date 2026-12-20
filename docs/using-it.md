@@ -69,9 +69,6 @@ tip to ordinary replies.
 Use this when you're writing a prompt to reuse, share, or put in a tool. Parts you'll
 swap out each time show up in curly braces, like `{article_text}`.
 
-![An example reply with a "Sharpened prompt" block and a "What changed and why" list](images/improve.png)
-*Example reply, re-drawn to show the format.*
-
 ## Verify a claim
 
 Ask Claude to verify something, and you get one block per claim:
@@ -83,10 +80,6 @@ Ask Claude to verify something, and you get one block per claim:
 | Finding | What the source actually says, with the specific version, date, price or limit. |
 | Source | The source's name, its link, and the date it was checked. |
 | Caveats | Anything uncertain, regional, or likely to change soon. |
-
-![An example verify report for "Python 3.8 still gets security fixes", marked No](images/verify.png)
-*Example reply, re-drawn to show the format. The finding was checked against the Python
-Developer's Guide on October 17, 2026.*
 
 ## Quiet fact-checking
 

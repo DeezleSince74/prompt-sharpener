@@ -42,6 +42,9 @@
 - Removed the `rulesMode` option and the plugin's types file; the rules always go in the
   system prompt once per session in Claude Code. The rules builder is now
   `scripts/build-rules.py`, so nothing in the repository needs Node.js.
+- No images: the plugin icon and the screenshots in `docs/images/` are gone, since the
+  Directory's automatic image check refused 1.0.3 over the icon. The docs describe each
+  reply in words.
 - `/prompt-sharpener:help` and the README now explain `/sharpener-off` and
   `/sharpener-on`, and the help's setup check accepts the one-line reminder as a
   sign the hook is working.

@@ -10,12 +10,6 @@ requests, and one line in your instructions makes it run on every message (see
 2. It has Claude check outside facts (versions, prices, commands, limits) against
    official sources, and tells you only about the ones it couldn't confirm.
 
-![An example reply: the request, the rewritten prompt, the Assumptions line, then the work](images/reply.png)
-*Example reply, re-drawn to show the format. The model writes different words each time.*
-
-![The Claude desktop app: a one-line request, then Claude's rewritten prompt and an Assumptions line](images/desktop.png)
-*Real screenshot from the Claude desktop app's Code tab, October 17, 2026.*
-
 For quick help inside Claude, type `/prompt-sharpener:help`, or ask for "Prompt
 Sharpener help" in Cowork or Claude chat.
 
@@ -31,9 +25,3 @@ Sharpener help" in Cowork or Claude chat.
 
 A printable [user manual](https://madewithdeezle.com/downloads/prompt-sharpener-manual.pdf)
 (a 16-page PDF with the same content and pictures) is on madewithdeezle.com.
-
-## About the pictures
-
-Every caption says what its picture is. **Real** means it was captured from the plugin
-or its install. **Example** means a reply re-drawn to show the format: the layout is
-accurate, but Claude writes different words each time.

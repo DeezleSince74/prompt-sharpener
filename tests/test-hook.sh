@@ -29,6 +29,9 @@ for p in sys.argv[1:]:
     if not m or len(m.group(1)) > 1024: sys.exit(1)
 PY
 
+# No images or fonts: the Directory's automatic image check refused 1.0.3 over its icon.
+[[ -z "$(cd "$here" && git ls-files | grep -Ei '\.(png|jpe?g|gif|webp|svg|ico|ttf|otf|woff2?)$')" ]] && ! grep -q '"icon"' "$here/.claude-plugin/plugin.json"; check "ships no images or fonts and names no icon"
+
 # Plain printable ASCII only, so no shell or Windows code page can garble it.
 [[ -s "$rules" ]] && ! LC_ALL=C grep -q '[^ -~]' "$rules"; check "rules.txt is plain ASCII text"
 

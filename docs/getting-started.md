@@ -34,9 +34,6 @@ claude plugin marketplace add DeezleSince74/prompt-sharpener
 claude plugin install prompt-sharpener@prompt-sharpener
 ```
 
-![Terminal output of the marketplace add, install and list commands, ending in "Status: enabled"](images/install.png)
-*Real install output, October 17, 2026.*
-
 **Then start a new session.** A session that is already running keeps the plugins it
 started with.
 
@@ -56,14 +53,6 @@ The reply comes in three parts:
 2. **One Assumptions line.** It lists the guesses Claude made to fill those gaps, each
    after a dot, so a wrong one is easy to spot.
 3. **The finished work**, done from the rewritten prompt, not your original words.
-
-![An example reply showing the rewritten prompt, the Assumptions line and the start of the post](images/reply.png)
-*Example reply, re-drawn to show the format.*
-
-Here is the same thing for real, in the Claude desktop app's Code tab:
-
-![The Claude desktop app: a one-line request, then Claude's rewritten prompt in a code box and an Assumptions line](images/desktop.png)
-*Real screenshot from the Claude desktop app, October 17, 2026, trimmed to the conversation.*
 
 **When a guess is wrong,** say so in your next message, for example "make it for
 families with kids". Claude redoes the work with the fix.
