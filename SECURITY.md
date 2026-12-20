@@ -22,7 +22,7 @@ for a security problem. You can expect a first reply within 7 days.
   refuses that round of calls (at most three per message). It keeps only an on/off switch
   in Claude Code's plugin storage on your computer. It makes no network requests and writes no files. Claude
   Code Projects has no mod, so there the rules alone keep the rewrite first.
-  `tests/mod.test.tsx` covers it. `scripts/build-rules.mjs` is a tool for editing the
+  `tests/mod.test.tsx` covers it. `scripts/build-rules.py` is a tool for editing the
   rules; the plugin never runs it.
 - **No server, no tools.** The plugin adds no MCP (Model Context Protocol) server and no
   tools. Its skill is text that tells Claude how to rewrite prompts and check facts.

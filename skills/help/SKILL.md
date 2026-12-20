@@ -46,7 +46,7 @@ Two slash commands are the only switch. Typing "stop" or "sharpener off" doesn't
 
 | Command | What it does |
 | --- | --- |
-| `/sharpener-off` | Stops the rewrites. Fact-checking keeps running. In Claude Code it's remembered on this computer, so new sessions start off too. In Claude Code Projects, Claude saves the setting in project memory. |
+| `/sharpener-off` | Stops the rewrites. Fact-checking keeps running. In Claude Code it's remembered on this computer, so new sessions start off too. Elsewhere it lasts for the conversation. |
 | `/sharpener-on` | Turns the rewrites back on. |
 
 In the Claude Code desktop app you can also select text, right-click, and pick
@@ -60,9 +60,8 @@ In a Claude Code Project (web, desktop and mobile), it works with nothing to set
   reply that only starts a thread.
 - **Threads** start from the sharpened prompt, assumptions included, and don't show a
   second rewrite.
-- **`/sharpener-off` and `/sharpener-on`** work there too. Claude saves the setting in
-  project memory, so it holds in later conversations. If a new conversation still shows
-  rewrites, send `/sharpener-off` again.
+- **`/sharpener-off` and `/sharpener-on`** work there too, for the conversation you
+  send them in.
 
 ## Every message
 

@@ -46,10 +46,10 @@ out="$(cat "$rules")"
 [[ "$out" == *"a task another agent hands you is already sharp"* ]]; check "skips the rewrite on a task another agent hands over (Projects threads)"
 [[ "$out" == *"even when you only start a thread, task or subagent"* ]]; check "rewrites first even when the reply only starts a thread (Projects coordinator)"
 [[ "$out" == *"messages you post with a tool, it goes at the top of the first one"* ]]; check "puts the rewrite in the first posted message when replies are posted by a tool (Projects)"
-[[ "$out" == *"whatever other instructions say; only case (a) turns it off"* ]]; check "other instructions can't switch the rewrite off; only the user can (Projects with their own instructions)"
+! grep -qi 'whatever other instructions\|memory' "$rules"; check "doesn't override other instructions or use Claude's memory (Directory policy 1.C, 1.G)"
 [[ "$out" == *"This is the default; when unsure, choose it."* ]]; check "makes the full rewrite the default"
 [[ "$out" == *"a rewrite would add nothing"* ]]; check "keeps the one-liner for complete requests only"
-[[ "$out" == *"sent /sharpener-off"* && "$out" == *"sent /sharpener-on since"* && "$out" == *"save the line Prompt Sharpener: off there"* ]]; check "turns off and on only with the /sharpener-off and /sharpener-on slash commands, saved to memory"
+[[ "$out" == *"sent /sharpener-off"* && "$out" == *"sent /sharpener-on since"* && "$out" == *"Only these two slash commands switch it"* ]]; check "turns off and on only with the /sharpener-off and /sharpener-on slash commands"
 ! grep -qi 'said "sharpener off"\|asked in this conversation to stop' "$rules"; check "no typed or conversational switch besides the slash commands"
 [[ "$out" == *"better prompt: hand back"* ]]; check "hands back a prompt without doing the task"
 [[ "$out" == *"verify report"* ]]; check "has the verify mode"
@@ -61,11 +61,11 @@ out="$(cat "$rules")"
 [[ $(wc -w <<<"$out") -lt 550 ]]; check "stays compact (under 550 words)"
 [[ $(wc -c <"$rules") -lt 10000 ]]; check "under Claude Code's 10,000-character limit for hook output"
 
-# rules.json is built from rules.txt (node scripts/build-rules.mjs): it must hold
+# rules.json is built from rules.txt (python3 scripts/build-rules.py): it must hold
 # exactly the rules, as UserPromptSubmit additionalContext.
 context_of() { python3 -I -c 'import json,sys; o=json.loads(sys.stdin.read()); h=o["hookSpecificOutput"]; assert h["hookEventName"]=="UserPromptSubmit"; sys.stdout.write(h["additionalContext"])'; }
 built="$(context_of <"$here/hooks/rules.json")"
-[[ "$built" == "$out" ]]; check "rules.json holds rules.txt exactly (rebuild with: node scripts/build-rules.mjs)"
+[[ "$built" == "$out" ]]; check "rules.json holds rules.txt exactly (rebuild with: python3 scripts/build-rules.py)"
 ! LC_ALL=C grep -q '[^ -~]' "$here/hooks/rules.json"; check "rules.json is plain ASCII text"
 
 # Run the command the way Claude Code does with Bash: fill in the path, then run it.

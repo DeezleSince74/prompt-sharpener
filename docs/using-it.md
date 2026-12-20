@@ -21,8 +21,8 @@ it again.
 
 `/sharpener-off` and `/sharpener-on` turn the rewrite off or on everywhere, with nothing
 to set up. They are the only switch: typing "stop" or "sharpener off" doesn't change it.
-In Claude Code the setting is remembered on your computer. In Projects, Claude saves it
-in project memory, so later conversations in the project keep it.
+In Claude Code the setting is remembered on your computer. Elsewhere it lasts for the
+conversation you send it in.
 
 **Cowork and Claude chat** (web, desktop, mobile): Claude uses it on its own for most
 requests, including clear ones, and for the rest of the conversation once it has

@@ -38,13 +38,6 @@ test('on, rules once: the full rules become a one-line reminder', async ($, on) 
   expect(result.additionalContext?.[1]).toBe('other plugin')
 })
 
-test('rules every message: the full rules stay', { options: { rulesMode: 'every' } }, async ($, on) => {
-  engine(on)
-  await $.prompt.submit({ ...TYPED, text: 'help me plan a launch' })
-  const result = await $.classic.UserPromptSubmit({ prompt: 'help me plan a launch' })
-  expect(result.additionalContext?.[0]).toBe(RULES)
-})
-
 test('off: the rules become a do-not-rewrite note', async ($, on) => {
   engine(on, { isOn: false })
   await $.prompt.submit({ ...TYPED, text: 'help me plan a launch' })

@@ -56,7 +56,9 @@ Both, a little. Claude works from the rewritten prompt instead of your original 
 so the result matches the rewrite you can see.
 
 **Can I use it with my own `CLAUDE.md` rules?**
-Yes. The plugin never overrides what you or your organization tell Claude.
+Yes. The plugin never overrides what you or your organization tell Claude. It only asks
+Claude to show the rewrite before starting the work; in Claude Code the gate holds a tool
+call until the rewrite shows, then lets it run.
 
 **Does it work in the desktop app, Cowork and editor extensions?**
 Yes. Its skill works anywhere Claude runs plugin skills: Claude Code (the terminal, the

@@ -10,10 +10,10 @@
   - no rewrite on slash commands;
   - a right-click **Sharpen this as a prompt** row for selected text in the desktop app.
 - In Claude Code the directions now go in the system prompt once per session, with a
-  one-line reminder on each message, instead of the full directions every time. Set the
-  `rulesMode` option to `every` to go back. Cowork and Claude chat are unchanged.
+  one-line reminder on each message, instead of the full directions every time. Cowork
+  and Claude chat are unchanged.
 - The hook now prints `hooks/rules.json`, the same directions as structured hook output,
-  built from `hooks/rules.txt` by `scripts/build-rules.mjs`. Still one `cat` command.
+  built from `hooks/rules.txt` by `scripts/build-rules.py`. Still one `cat` command.
 - Works in Claude Code Projects: a reply that only starts a thread or task still opens
   with the rewrite or label, and a task another agent hands over is done as given, with
   no second rewrite.
@@ -30,14 +30,18 @@
   "Prompt Sharpener: Nothing to sharpen." and then a normal reply, so you can always see
   the sharpener ran and the gate never holds a call over a thank-you.
 - `/sharpener-off` and `/sharpener-on` are the only switch, everywhere. Typed words such
-  as "stop" or "sharpener off" don't change it. In Claude Code Projects, where the mod
-  doesn't run, the rules tell Claude to save the setting in project memory.
+  as "stop" or "sharpener off" don't change it. In Claude Code the setting is kept on
+  your computer; elsewhere it lasts for the conversation. The plugin never reads or
+  writes Claude's memory (Directory policy 1.G).
 - The plugin counts nothing and has no side pane. (Earlier 2.0.0 builds had a pane, a
   status row above the message box, `/sharpener`, on-device counts and a Projects stats
   counter, `hooks/stats.mjs`. All were removed before release.)
-- The rewrite now comes first whatever project instructions, `CLAUDE.md` or memory say;
-  only `/sharpener-off` turns it off. In Projects it goes at the top of the first
-  message Claude posts, since its other reply text is hidden there.
+- The rules no longer tell Claude to put the rewrite ahead of other instructions; they
+  only ask for it first. In Projects it goes at the top of the first message Claude
+  posts, since its other reply text is hidden there.
+- Removed the `rulesMode` option and the plugin's types file; the rules always go in the
+  system prompt once per session in Claude Code. The rules builder is now
+  `scripts/build-rules.py`, so nothing in the repository needs Node.js.
 - `/prompt-sharpener:help` and the README now explain `/sharpener-off` and
   `/sharpener-on`, and the help's setup check accepts the one-line reminder as a
   sign the hook is working.

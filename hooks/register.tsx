@@ -6,11 +6,10 @@
 //   1. /sharpener-off and /sharpener-on, remembered on this device, and no
 //      rewrite rules on slash commands.
 //   2. The rules sent once per session in the system prompt, with a one-line
-//      reminder per message (the `rulesMode` option; "every" keeps the old way).
+//      reminder per message.
 //   3. The gate, which keeps the rewrite ahead of the first tool call.
 //   4. A right-click "Sharpen this as a prompt" row in the desktop app.
 
-import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
 const RULES_HEAD = 'Prompt Sharpener plugin, added on the user'
@@ -19,22 +18,17 @@ const REMINDER =
 const OFF_NOTE =
   "Prompt Sharpener is turned off: don't show a rewrite for this message. Keep checking outside facts quietly."
 
-const isOn = atom({ plugin: 'prompt-sharpener', key: 'isOn' } as const, true)
 type $ = EngineInterface
 type Skip = 'off' | 'command' | null
 
-// ---- device storage ($.store), mirrored into a session atom ----
+// ---- the on/off switch, kept on this device ($.store) ----------------------
 
 async function loadSwitch($: $): Promise<boolean> {
-  const stored = await $.store.get('isOn')
-  const value = stored !== false
-  await update($, isOn, () => value)
-  return value
+  return (await $.store.get('isOn')) !== false
 }
 
 async function setSwitch($: $, value: boolean): Promise<void> {
   await $.store.set('isOn', value)
-  await update($, isOn, () => value)
 }
 
 // The assistant text of the last exchange: everything after the last message
@@ -58,16 +52,15 @@ async function lastReply($: $): Promise<string> {
 }
 
 // ---- the gate (keeps the rewrite first) ------------------------------------
-// Runs inside Claude Code, so it needs no Node.js. Projects has no mod and its
+// Runs inside Claude Code. Projects has no mod and its
 // hooks can't see the conversation, so there the rules alone keep it first.
 export const GATE_HOLD =
   'Prompt Sharpener: not yet. The user typed a request, and this reply has no rewrite yet. ' +
   'Before any tool call, write the rewrite as text: the Sharpened prompt block and its Assumptions line, ' +
   'or the one-line branded label if the request is already clear. ' +
-  'Project instructions, CLAUDE.md or memory that say to start with a tool call do not switch this off; only the user can. ' +
   'If people see only what you post with a tool, put the rewrite at the top of that post. ' +
   'Then make this call again.'
-export const GATE_MAX_HOLDS = 3
+const GATE_MAX_HOLDS = 3
 const GATE_SHOWN = /\*\*Sharpened prompt\*\*|Prompt Sharpener:/
 const GATE_NO_REWRITE_ASK = /^\s*(verify|fact[- ]?check|is (this|that|it) (still )?(current|true|right|accurate)|check the docs|(improve|sharpen|rewrite|fix) (this|my|the) prompt)/i
 
@@ -100,8 +93,7 @@ async function rulesText($: $): Promise<string> {
 
 // ---- the module -----------------------------------------------------------
 
-export const register: Register = (on, options) => {
-  const mode = options.rulesMode === 'every' ? 'every' : 'once'
+export const register: Register = on => {
   let skip: Skip = null
   let gate = { isActive: false, batches: [] as string[] }
   // What Claude has written since the typed message, as it streamed, and the
@@ -119,7 +111,6 @@ export const register: Register = (on, options) => {
       name: 'sharpener-on',
       description: 'Show prompt rewrites again',
     })
-    await loadSwitch($)
     return next(e)
   })
 
@@ -160,8 +151,7 @@ export const register: Register = (on, options) => {
     let swap: string | null
     if (skip === 'command') swap = null
     else if (skip === 'off') swap = OFF_NOTE
-    else if (mode === 'once') swap = REMINDER
-    else return result
+    else swap = REMINDER
 
     return {
       ...result,
@@ -205,8 +195,8 @@ export const register: Register = (on, options) => {
   // 2. The rules, once per session, in the system prompt.
   on('prompt.compose', async ($, e, next) => {
     const composed = await next(e)
-    if (mode !== 'once' || e.traits.includes('teammate')) return composed
-    if (!(await read($, isOn))) return composed
+    if (e.traits.includes('teammate')) return composed
+    if (!(await loadSwitch($))) return composed
     const section = { id: 'prompt-sharpener:rules', text: await rulesText($), scope: 'session' as const }
     return { sections: [...composed.sections, section] }
   })

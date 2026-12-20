@@ -6,7 +6,6 @@
 | --- | --- |
 | Claude Code | In the terminal, the desktop app's Code tab, or an editor extension. |
 | Your computer | macOS, Linux or Windows. |
-| Node.js | Not needed. |
 | Search tools | Optional. Fact-checking uses whatever web search or fetch tools your session already has. |
 | An account | None. The plugin has no server and needs no sign-in. |
 

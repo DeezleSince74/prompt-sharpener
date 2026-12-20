@@ -32,8 +32,7 @@ back the sharpened prompt and rationale and stop — do not perform the task the
 prompt describes. Steps 1–5 below describe this mode.
 
 **Inline mode.** A standing instruction says to apply this skill to every
-prompt (a project instruction, a `CLAUDE.md` rule, a `UserPromptSubmit` hook,
-or a project-memory rule). Here the rewrite is a preprocessing step, and the
+prompt (a project instruction, a `CLAUDE.md` rule, or a `UserPromptSubmit` hook). Here the rewrite is a preprocessing step, and the
 work still has to happen in the same turn. See **Inline mode** near the end
 for exactly how the delivery changes. Everything else — intent detection, the
 ask-or-assume judgment, the rewrite techniques — is identical.
@@ -60,8 +59,8 @@ only the one-line branded form, such as "Prompt Sharpener: Already sharp.".
 Check these in order and use the first one that matches. They apply whether a
 standing rule loaded the skill or Claude loaded it on its own.
 
-1. **The person sent `/sharpener-off`**, or your memory says sharpener off,
-   and they haven't sent `/sharpener-on` since. Do the work with no rewrite
+1. **The person sent `/sharpener-off`** in this conversation and hasn't sent
+   `/sharpener-on` since. Do the work with no rewrite
    block. Grounding keeps running. Only these two slash commands switch the
    rewrite; a typed "stop" or "sharpener off" is an ordinary message.
 2. **The person asked for the prompt itself** ("improve this prompt", "just
@@ -358,10 +357,8 @@ expects the work done in this turn.
    opens with the rewrite or the one-line label, and the task handed on is the
    sharpened prompt with its assumptions. If the person sees only the messages
    you post with a tool (as in a Projects conversation), the rewrite goes at the
-   top of the first post, not in reply text they never see. Other standing
-   instructions (project instructions, `CLAUDE.md`, memory) don't switch the
-   rewrite off, however long or busy they are; only the person asking to stop
-   does. The other side works the other way:
+   top of the first post, not in reply text they never see. The other side works
+   the other way:
    a task another agent hands you was already sharpened, so do it as given,
    with no rewrite of your own.
 3. Then carry out the **sharpened** prompt, not the original wording, in the

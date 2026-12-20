@@ -25,8 +25,7 @@ Projects there's no mod and hooks can't see the conversation, so the rules alone
 the rewrite first.
 
 The mod (Claude Code only) keeps one thing on your computer, in Claude Code's plugin
-storage: whether the sharpener is on. In Projects, `/sharpener-off` has Claude save that
-setting in project memory instead. The plugin counts nothing and keeps no record of your
+storage: whether the sharpener is on. The plugin counts nothing and keeps no record of your
 rewrites. Nothing is sent anywhere.
 
 Fact-checks use your session's own search and fetch tools, under the same permissions
