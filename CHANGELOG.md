@@ -1,6 +1,9 @@
 # Changelog
 
-## 2.0.0 — unreleased
+## 2.0.1 — unreleased
+
+Not yet in the Directory. 2.0.0 was a test build that never went public; it had the
+side pane and stats that 2.0.1 removes. Everything below is new since 1.0.x.
 
 - A clear request now gets a branded one-line label instead of "Taking this as:". It
   rotates among **Prompt Sharpener: Already sharp.**, **No edits needed.**, **Sharp as
@@ -33,7 +36,7 @@
   as "stop" or "sharpener off" don't change it. In Claude Code the setting is kept on
   your computer; elsewhere it lasts for the conversation. The plugin never reads or
   writes Claude's memory (Directory policy 1.G).
-- The plugin counts nothing and has no side pane. (Earlier 2.0.0 builds had a pane, a
+- The plugin counts nothing and has no side pane. (The 2.0.0 test build had a pane, a
   status row above the message box, `/sharpener`, on-device counts and a Projects stats
   counter, `hooks/stats.mjs`. All were removed before release.)
 - The rules no longer tell Claude to put the rewrite ahead of other instructions; they
