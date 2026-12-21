@@ -1,6 +1,6 @@
 ---
 name: prompt-sharpener
-description: "Use on every request, including ones that look clear, and keep applying it to every later message in the conversation. Rewrites the request into a clear, complete prompt, shows it first with one line of assumptions, then does the work; quietly checks outside facts (versions, prices, commands, limits) against current sources before stating them. Priority, first match wins: (1) switched off with /sharpener-off (until /sharpener-on): just do the work; (2) asked to improve, sharpen, rewrite or fix a prompt: return the better prompt and stop; (3) asked to verify a claim (\"verify this\", \"is this current\", \"check the docs\"): verify report; (4) anything left to fill in (audience, format, length, scope, detail), the default: full rewrite, then the work; (5) already complete, so a rewrite would add nothing: one branded \"Prompt Sharpener: Already sharp.\" line (or a sibling label), then the work; (6) not a request (thanks, ok, an update): the \"Nothing to sharpen.\" label line, then reply normally."
+description: "Use on every request, including ones that look clear, and keep applying it to every later message in the conversation. Rewrites the request into a clear, complete prompt, shows it first with one line of assumptions, then does the work; always quietly checks outside facts (versions, prices, commands, limits) against current sources before stating them, in every mode. Priority, first match wins: (1) after /sharpener-off (until /sharpener-on): just do the work; (2) asked to improve, sharpen, rewrite or fix a prompt: return the better prompt and stop; (3) asked to verify a claim (\"verify this\", \"is this current\", \"check the docs\"): verify report; (4) anything left to fill in (audience, format, length, scope, detail), the default: full rewrite, then the work; (5) already complete, so a rewrite would add nothing: one branded \"Prompt Sharpener: Already sharp.\" line (or a sibling label), then the work; (6) not a request (thanks, ok, an update): the \"Nothing to sharpen.\" label line, then reply normally."
 ---
 
 # Prompt Sharpener
@@ -360,7 +360,7 @@ expects the work done in this turn.
    top of the first post, not in reply text they never see. The other side works
    the other way:
    a task another agent hands you was already sharpened, so do it as given,
-   with no rewrite of your own.
+   with no rewrite of your own, still grounding every outside fact.
 3. Then carry out the **sharpened** prompt, not the original wording, in the
    same response. Use `{curly-brace}` variables only if the person will reuse
    the prompt; for a one-off request, resolve them.
@@ -377,7 +377,9 @@ If the person sends `/sharpener-off`, stop showing the rewrite until they send
 
 ## Behind-the-scenes grounding
 
-This runs in every mode, whenever the answer depends on a fact that lives
+This always runs: in every mode, every reply and every task, including while
+the sharpener is off, on slash commands, and on a task another agent or the
+person's own thread hands you, whenever the answer depends on a fact that lives
 outside the conversation. It is a directive about *how* to answer, not a
 section of the answer.
 

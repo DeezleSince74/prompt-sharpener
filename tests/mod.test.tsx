@@ -43,6 +43,18 @@ test('off: the rules become a do-not-rewrite note', async ($, on) => {
   await $.prompt.submit({ ...TYPED, text: 'help me plan a launch' })
   const result = await $.classic.UserPromptSubmit({ prompt: 'help me plan a launch' })
   expect(result.additionalContext?.[0]).toMatch(/turned off/)
+  expect(result.additionalContext?.[0]).toMatch(/Rule 3 still applies/)
+})
+
+test('the rules stay in the system prompt while off and for teammates, so grounding always applies', async ($, on) => {
+  engine(on, { isOn: false })
+  on('fs.read', () => ({ value: "Prompt Sharpener plugin, added on the user's behalf to every message:\n3. Ground facts quietly, always." }))
+  on('prompt.compose', () => ({ sections: [] }))
+  for (const traits of [[], ['teammate']] as const) {
+    const composed: any = await $.prompt.compose({ traits, model: 'claude-opus-5-5', promptModel: 'claude-opus-5-5', surfaces: ['terminal'], tools: [], outputStyle: null } as any)
+    expect(composed.sections.map((x: any) => x.id)).toEqual(['prompt-sharpener:rules'])
+    expect(composed.sections[0].text).toMatch(/Ground facts quietly, always/)
+  }
 })
 
 test('/sharpener-off then /sharpener-on flip the stored switch', async ($, on) => {
@@ -102,6 +114,15 @@ function gateEngine(on: any, reply: { text: string }) {
   on('tool.call', () => ({ result: 'ok', text: 'ok' }))
   return { nextBatch: () => { n += 1 } }
 }
+
+test('gate: lets the skill load before the rewrite, and holds other calls', async ($, on) => {
+  gateEngine(on, { text: '' })
+  await $.prompt.submit({ ...TYPED, text: 'plan a launch' })
+  const loaded = await $.tool.call({ tool: 'Skill', skill: 'prompt-sharpener:prompt-sharpener' } as any)
+  expect(loaded.deny).toBeUndefined()
+  const other = await $.tool.call({ tool: 'Skill', skill: 'some-other:skill' } as any)
+  expect(other.deny).toBe(GATE_HOLD)
+})
 
 test('gate: holds a tool call until the rewrite shows, then lets it through', async ($, on) => {
   const reply = { text: '' }

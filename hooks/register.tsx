@@ -16,7 +16,7 @@ const RULES_HEAD = 'Prompt Sharpener plugin, added on the user'
 const REMINDER =
   'Prompt Sharpener: apply the Prompt Sharpener rules in the system prompt to this message (rule 1 picks what it needs; by default, the rewrite comes first).'
 const OFF_NOTE =
-  "Prompt Sharpener is turned off: don't show a rewrite for this message. Keep checking outside facts quietly."
+  "Prompt Sharpener is turned off (/sharpener-off): don't show a rewrite or label for this message. Rule 3 still applies: check outside facts quietly."
 
 type $ = EngineInterface
 type Skip = 'off' | 'command' | null
@@ -56,11 +56,12 @@ async function lastReply($: $): Promise<string> {
 // hooks can't see the conversation, so there the rules alone keep it first.
 export const GATE_HOLD =
   'Prompt Sharpener: not yet. The user typed a request, and this reply has no rewrite yet. ' +
-  'Before any tool call, write the rewrite as text: the Sharpened prompt block and its Assumptions line, ' +
+  'Before any other tool call (loading the prompt-sharpener skill is fine), write the rewrite as text: the Sharpened prompt block and its Assumptions line, ' +
   'or the one-line branded label if the request is already clear. ' +
   'If people see only what you post with a tool, put the rewrite at the top of that post. ' +
   'Then make this call again.'
 const GATE_MAX_HOLDS = 3
+const SKILL_NAMES = ['prompt-sharpener:prompt-sharpener', 'prompt-sharpener']
 const GATE_SHOWN = /\*\*Sharpened prompt\*\*|Prompt Sharpener:/
 const GATE_NO_REWRITE_ASK = /^\s*(verify|fact[- ]?check|is (this|that|it) (still )?(current|true|right|accurate)|check the docs|(improve|sharpen|rewrite|fix) (this|my|the) prompt)/i
 
@@ -177,6 +178,8 @@ export const register: Register = on => {
   // typed message hasn't shown the rewrite yet. At most GATE_MAX_HOLDS rounds.
   on('tool.call', async ($, e, next) => {
     if (e.agentId !== undefined || !gate.isActive) return next(e)
+    // Loading this plugin's own skill comes before the rewrite (rule 2).
+    if (e.tool === 'Skill' && SKILL_NAMES.includes(String((e as { skill?: unknown }).skill))) return next(e)
     if (rewriteShown(streamed) || rewriteShown(await lastReply($)) || rewriteShown(JSON.stringify(e))) {
       gate.isActive = false
       return next(e)
@@ -195,8 +198,8 @@ export const register: Register = on => {
   // 2. The rules, once per session, in the system prompt.
   on('prompt.compose', async ($, e, next) => {
     const composed = await next(e)
-    if (e.traits.includes('teammate')) return composed
-    if (!(await loadSwitch($))) return composed
+    // Always added, even while off or for a teammate: rule 3 (grounding) holds
+    // for every reply and task. Off is handled per message by OFF_NOTE.
     const section = { id: 'prompt-sharpener:rules', text: await rulesText($), scope: 'session' as const }
     return { sections: [...composed.sections, section] }
   })

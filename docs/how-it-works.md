@@ -19,7 +19,8 @@ only job is to print some of that text.
 
 **In Claude Code, the hook decides.** It puts the directions in front of Claude on every
 message, so Claude never has to guess whether the plugin applies. The directions list
-what to do in order, below.
+what to do in order, below. Before its first rewrite in a conversation, Claude loads the
+full skill, so even the first rewrite uses the techniques for your kind of task.
 
 **In Cowork and Claude chat,** before each reply, Claude sees a short description of every skill you have installed.
 It reads the full skill only when the description fits your message. Prompt Sharpener's
@@ -31,6 +32,10 @@ description asks to be used on every request, and lists what to do in order:
 4. Your request leaves anything to fill in, which is most requests: the full rewrite and an Assumptions line, then the work.
 5. Your request already says everything a great prompt would: one quoted, branded line such as **Prompt Sharpener: Already sharp.**, then the work. The label rotates among four: *Already sharp*, *No edits needed*, *Sharp as written* and *Nothing to sharpen*.
 6. Your message isn't a request, like "thanks" or a status update: one quoted **Prompt Sharpener: Nothing to sharpen.** line, then a normal reply.
+
+Fact-checking isn't on this list because it always runs: in every reply and every task,
+in each case above, even while the rewrite is off and on tasks Claude hands to another
+agent.
 
 Once the skill has loaded, it tells Claude to keep using it for the rest of the
 conversation.

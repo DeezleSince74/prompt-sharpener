@@ -14,14 +14,15 @@ every message (see [Where it runs](#where-it-runs)).
    guessed, such as the audience, format or scope. If a guess is wrong, you can see it right
    away and correct it, instead of finding out at the end. Then Claude does the
    rewritten task in the same reply.
-2. **It checks outside facts quietly.** Before Claude states a fact that lives outside
+2. **It checks outside facts quietly, always.** In every reply and task, even with the
+   rewrite off, before Claude states a fact that lives outside
    your conversation, such as a version number, a price, a command, a limit, an
    application programming interface (API) shape or a rule, it checks it against a current,
    official source. You don't see the checks. You only hear about a fact when it
    couldn't be confirmed: Claude marks it "unverified" where it's used and tells you
    how to check it yourself.
 
-Full guides with pictures are in [docs/](docs/README.md): getting started, the three ways
+Full guides are in [docs/](docs/README.md): getting started, the three ways
 to use it, how it works, control and privacy, and troubleshooting.
 
 ## Example

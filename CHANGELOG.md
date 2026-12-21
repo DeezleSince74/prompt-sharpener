@@ -42,6 +42,12 @@
 - Removed the `rulesMode` option and the plugin's types file; the rules always go in the
   system prompt once per session in Claude Code. The rules builder is now
   `scripts/build-rules.py`, so nothing in the repository needs Node.js.
+- Claude loads the full skill before its first rewrite in a conversation, so the first
+  rewrite already uses the techniques for the kind of task. The gate lets that one skill
+  load through.
+- Fact-checking always runs: in every reply and task, while the rewrite is off, on slash
+  commands, and on tasks handed to another agent. In Claude Code the rules now stay in
+  the system prompt while the sharpener is off, and teammates get them too.
 - No images: the plugin icon and the screenshots in `docs/images/` are gone, since the
   Directory's automatic image check refused 1.0.3 over the icon. The docs describe each
   reply in words.
