@@ -56,13 +56,13 @@ async function lastReply($: $): Promise<string> {
 // hooks can't see the conversation, so there the rules alone keep it first.
 export const GATE_HOLD =
   'Prompt Sharpener: not yet. The user typed a request, and this reply has no rewrite yet. ' +
-  'Before any other tool call (loading the prompt-sharpener skill is fine), write the rewrite as text: the Sharpened prompt block and its Assumptions line, ' +
-  'or the one-line branded label if the request is already clear. ' +
+  'Before any other tool call (loading the prompt-sharpener skill is fine), write the rewrite as text: the versioned Sharpened prompt block and its Assumptions line, ' +
+  'or the one-line versioned label if the request is already clear. ' +
   'If people see only what you post with a tool, put the rewrite at the top of that post. ' +
   'Then make this call again.'
 const GATE_MAX_HOLDS = 3
 const SKILL_NAMES = ['prompt-sharpener:prompt-sharpener', 'prompt-sharpener']
-const GATE_SHOWN = /\*\*Sharpened prompt\*\*|Prompt Sharpener:/
+const GATE_SHOWN = /Sharpened prompt\*\*|Prompt Sharpener(?: \d+\.\d+\.\d+)?:/
 const GATE_NO_REWRITE_ASK = /^\s*(verify|fact[- ]?check|is (this|that|it) (still )?(current|true|right|accurate)|check the docs|(improve|sharpen|rewrite|fix) (this|my|the) prompt)/i
 
 export function gateApplies(text: string): boolean {

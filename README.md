@@ -10,7 +10,7 @@ every message (see [Where it runs](#where-it-runs)).
 
 1. **It rewrites your request into a clear prompt, and shows you that first.** Before
    Claude starts any work, the reply opens with your request rewritten as a complete
-   prompt under a bold **Sharpened prompt** label, followed by one **Assumptions** line. That line lists what Claude
+   prompt under a bold **Prompt Sharpener 2.0.2: Sharpened prompt** label, followed by one **Assumptions** line. That line lists what Claude
    guessed, such as the audience, format or scope. If a guess is wrong, you can see it right
    away and correct it, instead of finding out at the end. Then Claude does the
    rewritten task in the same reply.
@@ -35,7 +35,7 @@ write a blog post about dogs
 
 The reply starts with:
 
-**Sharpened prompt**
+**Prompt Sharpener 2.0.2: Sharpened prompt**
 ```text
 Write an engaging, beginner-friendly blog post (700–900 words) for first-time
 dog owners: choosing a breed that fits your life, what the first month involves,
@@ -45,7 +45,7 @@ and the ongoing time and cost. Warm, practical tone; 3–4 sections with subhead
 
 Then the finished post follows. A clear request gets one line instead:
 
-> **Prompt Sharpener: Already sharp.** Renaming `utils.js` to `helpers.js` and updating every import.
+> **Prompt Sharpener 2.0.2: Already sharp.** Renaming `utils.js` to `helpers.js` and updating every import.
 
 The label rotates among *Already sharp*, *No edits needed*, *Sharp as written* and
 *Nothing to sharpen*, so you always know it's Prompt Sharpener talking.

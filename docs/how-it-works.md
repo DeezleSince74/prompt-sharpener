@@ -30,8 +30,8 @@ description asks to be used on every request, and lists what to do in order:
 2. You asked for a better prompt: hand it back and stop.
 3. You asked to verify something: a claim-by-claim report.
 4. Your request leaves anything to fill in, which is most requests: the full rewrite and an Assumptions line, then the work.
-5. Your request already says everything a great prompt would: one quoted, branded line such as **Prompt Sharpener: Already sharp.**, then the work. The label rotates among four: *Already sharp*, *No edits needed*, *Sharp as written* and *Nothing to sharpen*.
-6. Your message isn't a request, like "thanks" or a status update: one quoted **Prompt Sharpener: Nothing to sharpen.** line, then a normal reply.
+5. Your request already says everything a great prompt would: one quoted, branded line such as **Prompt Sharpener 2.0.2: Already sharp.**, then the work. The label rotates among four: *Already sharp*, *No edits needed*, *Sharp as written* and *Nothing to sharpen*.
+6. Your message isn't a request, like "thanks" or a status update: one quoted **Prompt Sharpener 2.0.2: Nothing to sharpen.** line, then a normal reply.
 
 Fact-checking isn't on this list because it always runs: in every reply and every task,
 in each case above, even while the rewrite is off and on tasks Claude hands to another

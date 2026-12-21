@@ -98,6 +98,8 @@ test('gate: which typed messages it checks', async () => {
   expect(gateApplies('improve this prompt: write a poem')).toBe(false)
   expect(rewriteShown('**Sharpened prompt**\n```text')).toBe(true)
   expect(rewriteShown('> **Prompt Sharpener: Already sharp.** ok')).toBe(true)
+  expect(rewriteShown('**Prompt Sharpener 2.0.2: Sharpened prompt**\n```text')).toBe(true)
+  expect(rewriteShown('> **Prompt Sharpener 2.0.2: Already sharp.** ok')).toBe(true)
   expect(rewriteShown('Sure, starting now.')).toBe(false)
 })
 

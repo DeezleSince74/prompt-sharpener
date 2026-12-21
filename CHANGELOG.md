@@ -1,9 +1,13 @@
 # Changelog
 
-## 2.0.1 — unreleased
+## 2.0.2 — unreleased
 
 Not yet in the Directory. 2.0.0 was a test build that never went public; it had the
-side pane and stats that 2.0.1 removes. Everything below is new since 1.0.x.
+side pane and stats that 2.0.1 removed. 2.0.1 was a private test build. Everything below is new since 1.0.x.
+
+- Every rewrite and label now shows the version that is running, for example
+  **Prompt Sharpener 2.0.2: Sharpened prompt** or **Prompt Sharpener 2.0.2: Already sharp.**
+  A test keeps that number in step with `plugin.json`.
 
 - A clear request now gets a branded one-line label instead of "Taking this as:". It
   rotates among **Prompt Sharpener: Already sharp.**, **No edits needed.**, **Sharp as

@@ -36,7 +36,7 @@ facts instead of flagging them.
 
 ### The rewrite feels like too much for quick questions
 
-For a short request, the rewrite is a single quoted line, such as **Prompt Sharpener: Already sharp.** If you'd rather
+For a short request, the rewrite is a single quoted line, such as **Prompt Sharpener 2.0.2: Already sharp.** If you'd rather
 not see it at all for a while, send `/sharpener-off`, and `/sharpener-on` when you want it back.
 
 ### Another plugin also asks for a rewrite

@@ -58,7 +58,7 @@ The reply comes in three parts:
 families with kids". Claude redoes the work with the fix.
 
 **For very short requests,** like "what time is it in Tokyo", the rewrite shrinks to one
-quoted line that starts with a label such as **Prompt Sharpener: Already sharp.**
+quoted line that starts with a label such as **Prompt Sharpener 2.0.2: Already sharp.**
 
 **For tips and a setup check,** type `/prompt-sharpener:help`.
 
